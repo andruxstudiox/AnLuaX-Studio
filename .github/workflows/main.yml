@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
     - uses: actions/checkout@v4
@@ -20,22 +20,29 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
-
-    - name: Install NDK and platform
+    - name: Install Android SDK + NDK manually
       run: |
-        sdkmanager --install "ndk;27.2.12479018" "platforms;android-36" "build-tools;35.0.0" "platform-tools" || true
-        sdkmanager --install "ndk;27.0.12077973" "platforms;android-35" "build-tools;34.0.0" || true
+        mkdir -p $HOME/android-sdk/cmdline-tools
+        cd /tmp
+        curl -sL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+        unzip -q cmdtools.zip
+        mv cmdline-tools $HOME/android-sdk/cmdline-tools/latest
+        export ANDROID_HOME=$HOME/android-sdk
+        export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
         yes | sdkmanager --licenses || true
-
-    - name: Grant execute permission
-      run: chmod +x gradlew
+        sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" || true
+        sdkmanager "platforms;android-36" "ndk;27.2.12479018" || true
+        echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+        echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+        echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
 
     - name: Build Debug APK
       run: |
-        ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4g" || \
-        ./gradlew :app:assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4g"
+        export ANDROID_HOME=$HOME/android-sdk
+        echo "sdk.dir=$ANDROID_HOME" > local.properties
+        echo "ndk.dir=$ANDROID_HOME/ndk/27.0.12077973" >> local.properties
+        chmod +x gradlew
+        ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tail -80
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
@@ -43,7 +50,6 @@ jobs:
       with:
         name: AnLuaX-Studio-APK
         path: |
-          app/build/outputs/apk/debug/*.apk
-          app/build/outputs/apk/release/*.apk
+          app/build/outputs/apk/**/*.apk
         if-no-files-found: warn
         retention-days: 14
