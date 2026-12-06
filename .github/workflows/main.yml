@@ -43,7 +43,7 @@ jobs:
 
     - name: Generate debug keystore
       run: |
-        keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey           -keypass android -keyalg RSA -keysize 2048 -validity 10000           -dname "CN=AnLuaX,OU=Studio,O=AnLuaX,L=City,ST=State,C=US" -noprompt
+        keytool -genkeypair -keystore debug.keystore -storepass luaappxcore -alias luaappxcore           -keypass luaappxcore -keyalg RSA -keysize 2048 -validity 10000           -dname "CN=AnLuaX,OU=Studio,O=AnLuaX,L=City,ST=State,C=US" -noprompt
 
     - name: Build Debug APK
       run: |
