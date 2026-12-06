@@ -7,13 +7,13 @@ plugins {
 
 android {
     namespace = "com.luaforge.studio.core"
-    compileSdk = 36
-    ndkVersion = "27.2.12479018"
+    compileSdk = 35
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.luaforge.studio.core"
         minSdk = 23
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 

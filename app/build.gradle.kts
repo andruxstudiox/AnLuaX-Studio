@@ -8,13 +8,13 @@ plugins {
 
 android {
     namespace = "com.luaforge.studio"
-    compileSdk = 36
-    ndkVersion = "27.2.12479018"
+    compileSdk = 35
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.anluax.studio"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 2
         versionName = "1.6.0"
 
