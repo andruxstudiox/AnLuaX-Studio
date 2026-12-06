@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.luaforge.studio.core"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 23

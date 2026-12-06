@@ -13,7 +13,7 @@ version = Versions.versionName
 
 android {
     namespace = "io.github.rosemoe.sora"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 21
