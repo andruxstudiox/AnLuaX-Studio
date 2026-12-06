@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.luaforge.studio.R
@@ -97,7 +98,7 @@ fun AppIconOption(
 
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(28.dp))
             .background(
                 if (isSelected) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -106,7 +107,7 @@ fun AppIconOption(
                 width = if (isSelected) 2.dp else 1.dp,
                 color = if (isSelected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center

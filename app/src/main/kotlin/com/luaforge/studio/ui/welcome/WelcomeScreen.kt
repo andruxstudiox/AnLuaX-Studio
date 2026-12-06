@@ -34,6 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -575,7 +577,7 @@ fun FeatureItemSimple(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(MaterialTheme.shapes.medium)
+                .clip(RoundedCornerShape(24.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow),
             contentAlignment = Alignment.Center
         ) {
@@ -615,7 +617,7 @@ fun PermissionCardItem(
 ) {
     Card(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (permissionItem.granted) {
                 MaterialTheme.colorScheme.surfaceVariant
@@ -654,7 +656,7 @@ fun PermissionCardItem(
                     if (permissionItem.isSpecialPermission) {
                         Box(
                             modifier = Modifier
-                                .clip(MaterialTheme.shapes.small)
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.error.copy(alpha = 0.1f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
@@ -671,7 +673,7 @@ fun PermissionCardItem(
                 if (permissionItem.granted) {
                     Box(
                         modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -695,7 +697,7 @@ fun PermissionCardItem(
                 } else {
                     Box(
                         modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -750,7 +752,7 @@ fun PermissionCardItem(
 fun PermissionInfoCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -821,7 +823,7 @@ fun AnimatedPageIndicator(
                 modifier = Modifier
                     .height(8.dp)
                     .width(width)
-                    .clip(MaterialTheme.shapes.small)
+                    .clip(RoundedCornerShape(16.dp))
                     .background(color)
             )
         }

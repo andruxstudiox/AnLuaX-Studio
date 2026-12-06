@@ -107,9 +107,9 @@ fun ColorPreviewChip(
     Box(
         modifier = Modifier
             .size(size.dp)
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
@@ -1377,7 +1377,7 @@ fun SettingsListItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 2.dp),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
@@ -1461,14 +1461,14 @@ fun ShapeSizeSelector(
                     .weight(1f)
                     .wrapContentHeight()
                     .padding(horizontal = 4.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(28.dp))
                     .border(
                         width = if (selectedIndex == index) 2.dp else 0.dp,
                         color = if (selectedIndex == index)
                             MaterialTheme.colorScheme.primary
                         else
                             MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                        shape = MaterialTheme.shapes.large
+                        shape = RoundedCornerShape(28.dp)
                     )
                     .background(
                         if (selectedIndex == index)
@@ -1547,14 +1547,14 @@ fun FontSizeSelector(
                     .weight(1f)
                     .wrapContentHeight()
                     .padding(horizontal = 2.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(28.dp))
                     .border(
                         width = if (currentScale == scale) 2.dp else 0.dp,
                         color = if (currentScale == scale)
                             MaterialTheme.colorScheme.primary
                         else
                             MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                        shape = MaterialTheme.shapes.large
+                        shape = RoundedCornerShape(28.dp)
                     )
                     .background(
                         if (currentScale == scale)
@@ -1628,10 +1628,10 @@ fun SettingsCardGroup(
             .fillMaxWidth()
             .shadow(
                 elevation = 0.dp,
-                shape = MaterialTheme.shapes.large,
+                shape = RoundedCornerShape(28.dp),
                 clip = true
             ),
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
@@ -1708,14 +1708,14 @@ fun ThemeColorOption(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(28.dp))
             .border(
                 width = if (isSelected) 2.dp else 0.dp,
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary
                 else
                     MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp)
             )
             .background(
                 if (isSelected)
@@ -1734,7 +1734,7 @@ fun ThemeColorOption(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(28.dp))
                     .background(color)
             )
 
@@ -1762,14 +1762,14 @@ fun DarkModeOption(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(28.dp))
             .border(
                 width = if (isSelected) 2.dp else 0.dp,
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary
                 else
                     MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp)
             )
             .background(
                 if (isSelected)

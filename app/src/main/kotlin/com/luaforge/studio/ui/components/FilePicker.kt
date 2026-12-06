@@ -200,8 +200,8 @@ fun FilePickerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .fillMaxHeight(0.85f)
-                .shadow(0.dp, MaterialTheme.shapes.extraLarge),
-            shape = MaterialTheme.shapes.extraLarge,
+                .shadow(0.dp, RoundedCornerShape(36.dp)),
+            shape = RoundedCornerShape(36.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
@@ -255,7 +255,7 @@ fun FilePickerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 8.dp),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     )
@@ -369,7 +369,7 @@ fun FilePickerDialog(
                         if (selectionMode == SelectionMode.FILE && selectedItem != null) {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.medium,
+                                shape = RoundedCornerShape(24.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(
                                         alpha = 0.12f
@@ -462,7 +462,7 @@ fun FilePickerDialog(
                                 modifier = Modifier
                                     .height(48.dp)
                                     .weight(1f),
-                                shape = MaterialTheme.shapes.medium,
+                                shape = RoundedCornerShape(24.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                                 )
@@ -493,7 +493,7 @@ fun FilePickerDialog(
                                 modifier = Modifier
                                     .height(48.dp)
                                     .weight(1.5f),
-                                shape = MaterialTheme.shapes.medium,
+                                shape = RoundedCornerShape(24.dp),
                                 enabled = (selectionMode == SelectionMode.FILE && selectedItem != null) ||
                                         (selectionMode == SelectionMode.DIRECTORY)
                             ) {
@@ -665,7 +665,7 @@ fun FileItemCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected)
                 MaterialTheme.colorScheme.primaryContainer

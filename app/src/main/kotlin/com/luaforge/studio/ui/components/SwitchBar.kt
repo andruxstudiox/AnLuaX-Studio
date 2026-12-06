@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
  * Material Design 3 风格的开关条组件
@@ -37,7 +38,7 @@ fun SwitchBar(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = colors.containerColor),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         onClick = { onCheckedChange(!checked) }, // ✅ 自动处理带圆角的波纹
         enabled = enabled,
     ) {

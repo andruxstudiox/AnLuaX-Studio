@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import coil.compose.AsyncImage
@@ -569,7 +570,7 @@ fun TemplateCard(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(0.65f)
-            .clip(MaterialTheme.shapes.large)
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .border(
                 width = if (isSelected) 2.dp else 1.dp,
@@ -577,7 +578,7 @@ fun TemplateCard(
                     MaterialTheme.colorScheme.primary
                 else
                     MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp)
             )
             .clickable(onClick = onClick)
     ) {
@@ -590,7 +591,7 @@ fun TemplateCard(
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 8.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -696,7 +697,7 @@ fun ProjectInfoPage(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
@@ -712,7 +713,7 @@ fun ProjectInfoPage(
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
-                                .clip(MaterialTheme.shapes.large)
+                                .clip(RoundedCornerShape(28.dp))
                                 .background(MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center
                         ) {
@@ -738,7 +739,7 @@ fun ProjectInfoPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
@@ -827,7 +828,7 @@ fun ProjectInfoPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
@@ -956,7 +957,7 @@ fun ProjectInfoPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
@@ -1060,11 +1061,11 @@ fun CompactUtilCard(
 
     Card(
         modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
+            .clip(RoundedCornerShape(24.dp))
             .border(
                 width = if (selected) 0.dp else 1.dp,
                 color = borderColor,
-                shape = MaterialTheme.shapes.medium
+                shape = RoundedCornerShape(24.dp)
             )
             .combinedClickable(
                 onClick = { onSelectedChange(!selected) },

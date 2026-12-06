@@ -308,7 +308,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -489,7 +489,7 @@ fun LicenseListItem(license: LibraryLicense, onClick: () -> Unit) {
             if (!license.artifactVersion.isNullOrEmpty()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = MaterialTheme.shapes.large
+                    shape = RoundedCornerShape(28.dp)
                 ) {
                     Text(
                         text = context.getString(R.string.about_version_prefix) + license.artifactVersion,
@@ -572,7 +572,7 @@ fun LicenseDetailDialog(license: LibraryLicense, onDismiss: () -> Unit) {
                         .padding(horizontal = 24.dp)
                 ) {
                     Surface(
-                        shape = MaterialTheme.shapes.large,
+                        shape = RoundedCornerShape(28.dp),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(64.dp),
                         shadowElevation = 4.dp
@@ -599,7 +599,7 @@ fun LicenseDetailDialog(license: LibraryLicense, onDismiss: () -> Unit) {
                     if (version != null) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = MaterialTheme.shapes.large,
+                            shape = RoundedCornerShape(28.dp),
                             modifier = Modifier.padding(top = 8.dp)
                         ) {
                             Text(
@@ -653,7 +653,7 @@ fun LicenseDetailDialog(license: LibraryLicense, onDismiss: () -> Unit) {
                             .fillMaxWidth()
                             .weight(1f),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = MaterialTheme.shapes.large,
+                        shape = RoundedCornerShape(28.dp),
                         border = BorderStroke(
                             1.dp,
                             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
@@ -692,7 +692,7 @@ fun LicenseDetailDialog(license: LibraryLicense, onDismiss: () -> Unit) {
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large
+                            shape = RoundedCornerShape(28.dp)
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.OpenInNew,
@@ -723,7 +723,7 @@ fun AuthorNoteCard(
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-            shape = MaterialTheme.shapes.large
+            shape = RoundedCornerShape(28.dp)
         ) {
             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
                 Icon(
@@ -782,16 +782,18 @@ fun AppHeaderSection(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            modifier = Modifier
-                .size(160.dp)
-                .clip(MaterialTheme.shapes.extraLarge)
+            modifier = Modifier.size(120.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_studio),
                     contentDescription = null,
-                    modifier = Modifier.size(120.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    modifier = Modifier.size(64.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -807,8 +809,8 @@ fun AppHeaderSection(
 
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier.padding(top = 8.dp)
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.padding(top = 12.dp)
         ) {
             Text(
                 text = appVersionName,
@@ -826,11 +828,11 @@ fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
     )
 }
 
@@ -854,7 +856,7 @@ fun DeveloperChip(
                 }
             }
         },
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
         ),

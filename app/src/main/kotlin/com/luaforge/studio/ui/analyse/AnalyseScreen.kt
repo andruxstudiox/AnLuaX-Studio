@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.androlua.LuaLexer
 import com.androlua.LuaTokenTypes
 import com.luaforge.studio.R
@@ -374,7 +375,7 @@ fun ClassListItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         onClick = { onCheckedChange(!isChecked) },
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainerLow

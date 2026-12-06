@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.os.LocaleListCompat
@@ -651,7 +652,7 @@ fun MainScreen(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(24.dp),
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
 
@@ -682,7 +683,7 @@ fun MainScreen(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(24.dp),
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
 
@@ -713,7 +714,7 @@ fun MainScreen(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(24.dp),
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                 }
@@ -1264,7 +1265,7 @@ fun ProjectCard(
 
     Card(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainerLow
         ),
@@ -1300,7 +1301,7 @@ fun ProjectCard(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(MaterialTheme.shapes.medium),
+                                .clip(RoundedCornerShape(24.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             if (hasIcon) {
@@ -1514,7 +1515,7 @@ fun DefaultProjectIcon() {
             .size(48.dp)
             .background(
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                MaterialTheme.shapes.medium
+                RoundedCornerShape(24.dp)
             ),
         contentAlignment = Alignment.Center
     ) {

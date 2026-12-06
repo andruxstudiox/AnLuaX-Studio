@@ -3,36 +3,48 @@ package com.luaforge.studio.ui.theme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
- * LuaForge Studio 形状系统
- * Material 3 形状规范
+ * AnLuaX Studio — Material 3 Expressive 几何形状系统
+ * 大圆角、胶囊、圆形，强调几何感
  */
 
-/**
- * 创建根据设置变化的Shapes（带动画）
- */
+/** 胶囊按钮 / 扩展 FAB */
+val PillShape = RoundedCornerShape(50)
+
+/** 大卡片 / 底部 sheet */
+val GeometricCardShape = RoundedCornerShape(28.dp)
+
+/** 中卡片 */
+val GeometricMediumShape = RoundedCornerShape(20.dp)
+
+/** 小芯片 / chip */
+val GeometricChipShape = RoundedCornerShape(16.dp)
+
+/** 圆形头像 / 图标容器 */
+val GeometricCircleShape: Shape = CircleShape
+
 @Composable
 fun createDynamicShapes(shapeSizeIndex: Int): Shapes {
-    // 目标尺寸（dp值）
+    // Expressive：整体更大圆角
     val targetBaseSize = when (shapeSizeIndex) {
-        0 -> 4f  // 小
-        1 -> 8f  // 中小
-        2 -> 12f // 中（默认）
-        3 -> 16f // 大
-        else -> 12f
+        0 -> 8f
+        1 -> 12f
+        2 -> 16f  // 默认更圆
+        3 -> 24f
+        else -> 16f
     }
 
-    // 创建 Animatable 对象来驱动动画
     val animatedBaseSize = remember { Animatable(targetBaseSize) }
 
-    // 当目标尺寸变化时，启动动画
     LaunchedEffect(targetBaseSize) {
         animatedBaseSize.animateTo(
             targetValue = targetBaseSize,
@@ -43,14 +55,13 @@ fun createDynamicShapes(shapeSizeIndex: Int): Shapes {
         )
     }
 
-    // 将动画值转换为dp
-    val baseSize = animatedBaseSize.value.dp
+    val base = animatedBaseSize.value.dp
 
     return Shapes(
-        extraSmall = RoundedCornerShape(baseSize * 0.33f),
-        small = RoundedCornerShape(baseSize * 0.67f),
-        medium = RoundedCornerShape(baseSize),
-        large = RoundedCornerShape(baseSize * 1.33f),
-        extraLarge = RoundedCornerShape(baseSize * 2.33f)
+        extraSmall = RoundedCornerShape(base * 0.5f),
+        small = RoundedCornerShape(base * 0.75f),
+        medium = RoundedCornerShape(base),
+        large = RoundedCornerShape(base * 1.5f),
+        extraLarge = RoundedCornerShape(base * 2.25f)
     )
 }

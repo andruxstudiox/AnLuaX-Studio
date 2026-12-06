@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.luaforge.studio.R
@@ -88,8 +89,8 @@ fun ColorPickerDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
-                .shadow(0.dp, MaterialTheme.shapes.extraLarge),
-            shape = MaterialTheme.shapes.extraLarge,
+                .shadow(0.dp, RoundedCornerShape(36.dp)),
+            shape = RoundedCornerShape(36.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
@@ -170,12 +171,12 @@ fun ColorPickerDialog(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(MaterialTheme.shapes.large) // 方的
+                            .clip(RoundedCornerShape(28.dp)) // 方的
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.outlineVariant,
-                                MaterialTheme.shapes.large
+                                RoundedCornerShape(28.dp)
                             )
                     ) {
                         Canvas(modifier = Modifier.matchParentSize()) {
@@ -209,11 +210,11 @@ fun ColorPickerDialog(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .clip(MaterialTheme.shapes.large)
+                            .clip(RoundedCornerShape(28.dp))
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.outlineVariant,
-                                MaterialTheme.shapes.large
+                                RoundedCornerShape(28.dp)
                             )
                     )
 
@@ -226,11 +227,11 @@ fun ColorPickerDialog(
                         modifier = Modifier
                             .width(24.dp)
                             .fillMaxHeight()
-                            .clip(MaterialTheme.shapes.large)
+                            .clip(RoundedCornerShape(28.dp))
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.outlineVariant,
-                                MaterialTheme.shapes.large
+                                RoundedCornerShape(28.dp)
                             )
                     )
                 }
@@ -247,7 +248,7 @@ fun ColorPickerDialog(
                     Canvas(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(MaterialTheme.shapes.large)
+                            .clip(RoundedCornerShape(28.dp))
                     ) {
                         drawCheckerboard()
                     }
@@ -258,11 +259,11 @@ fun ColorPickerDialog(
                         onAlphaChange = { alpha = it },
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(MaterialTheme.shapes.large)
+                            .clip(RoundedCornerShape(28.dp))
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.outlineVariant,
-                                MaterialTheme.shapes.large
+                                RoundedCornerShape(28.dp)
                             )
                     )
                 }
@@ -579,7 +580,7 @@ private fun RowScope.NumberInput(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(28.dp))
                 .padding(vertical = 4.dp)
         )
     }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.luaforge.studio.ui.settings.SettingsManager
 import io.github.tarifchakder.ktoast.ToastData
 
@@ -28,12 +29,12 @@ fun Toast(toastData: ToastData) {
             Modifier.border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant,
-                shape = MaterialTheme.shapes.medium
+                shape = RoundedCornerShape(24.dp)
             )
         } else {
             Modifier
         },
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.onSurface
