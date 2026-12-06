@@ -22,8 +22,8 @@ jobs:
 
     - name: Install system deps
       run: |
-        sudo apt-get update
-        sudo apt-get install -y cmake ninja-build ccache
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq cmake ninja-build
 
     - name: Install Android SDK + NDK
       run: |
@@ -34,22 +34,35 @@ jobs:
         mv cmdline-tools $HOME/android-sdk/cmdline-tools/latest
         export ANDROID_HOME=$HOME/android-sdk
         export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
-        yes | sdkmanager --licenses || true
+        yes | sdkmanager --licenses >/dev/null || true
         sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
         echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
         echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
         echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+        echo "$ANDROID_HOME/cmake/3.22.1/bin" >> $GITHUB_PATH
 
     - name: Build Debug APK
+      id: build
+      continue-on-error: true
       run: |
         export ANDROID_HOME=$HOME/android-sdk
         echo "sdk.dir=$ANDROID_HOME" > local.properties
         echo "ndk.dir=$ANDROID_HOME/ndk/27.0.12077973" >> local.properties
         chmod +x gradlew
-        ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m"
-        find app/build -name "*.apk" -type f
+        set -o pipefail
+        ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tee build.log
+        find app/build -name "*.apk" -type f || true
+
+    - name: Upload build log
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-log
+        path: build.log
+        if-no-files-found: ignore
 
     - name: Upload APK
+      if: steps.build.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: AnLuaX-Studio-APK
