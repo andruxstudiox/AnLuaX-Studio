@@ -281,6 +281,14 @@ fun AboutScreen(onBack: () -> Unit) {
 
         item {
             Spacer(modifier = Modifier.height(8.dp))
+            // Author QQ
+            Text(
+                text = stringResource(R.string.author_qq),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+            )
+
             SectionTitle(stringResource(R.string.community_title))
 
             Surface(
