@@ -42,16 +42,14 @@ jobs:
         echo "$ANDROID_HOME/cmake/3.22.1/bin" >> $GITHUB_PATH
 
     - name: Build Debug APK
-      id: build
-      continue-on-error: true
       run: |
         export ANDROID_HOME=$HOME/android-sdk
         echo "sdk.dir=$ANDROID_HOME" > local.properties
-        echo "ndk.dir=$ANDROID_HOME/ndk/27.0.12077973" >> local.properties
+        # do NOT set ndk.dir — use android.ndkVersion from gradle
         chmod +x gradlew
         set -o pipefail
         ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tee build.log
-        find app/build -name "*.apk" -type f || true
+        find app/build -name "*.apk" -type f
 
     - name: Upload build log
       if: always()
@@ -62,7 +60,6 @@ jobs:
         if-no-files-found: ignore
 
     - name: Upload APK
-      if: steps.build.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
         name: AnLuaX-Studio-APK

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31.6)
+cmake_minimum_required(VERSION 3.22.1)
 
 # 启用汇编语言支持（确保 .S 文件被编译）
 enable_language(ASM)

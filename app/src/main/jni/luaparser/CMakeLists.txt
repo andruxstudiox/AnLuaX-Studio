@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.31.6)
+cmake_minimum_required(VERSION 3.22.1)
 
 # 设置 JNI 包含路径
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../lua)
