@@ -28,6 +28,28 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toPath
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.res.painterResource
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.repeatable
+
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -319,7 +341,7 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                AnimatedPageIndicator(
+                if (welcomeState.currentPage > 0) AnimatedPageIndicator(
                     currentPage = welcomeState.currentPage,
                     totalPages = welcomeState.totalPages
                 )
@@ -416,80 +438,131 @@ fun WelcomeScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WelcomePage1() {
-    // Metrolist-style welcome: animated organic backdrop + bottom copy
-    val infinite = rememberInfiniteTransition(label = "welcome_blobs")
-    val drift by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(9000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "drift"
-    )
+    var paused by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
-        Surface(
-            modifier = Modifier
-                .size(300.dp)
-                .offset(x = (60 + drift * 40).dp, y = ((-80) + drift * 30).dp)
-                .align(Alignment.TopEnd)
-                .graphicsLayer { rotationZ = drift * 12f },
-            shape = RoundedCornerShape(140.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-        ) {}
-        Surface(
-            modifier = Modifier
-                .size(220.dp)
-                .offset(x = ((-50) - drift * 20).dp, y = (20 + drift * 25).dp)
-                .align(Alignment.TopStart)
-                .graphicsLayer { rotationZ = -drift * 10f },
-            shape = RoundedCornerShape(110.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-        ) {}
-        Surface(
-            modifier = Modifier
-                .size(160.dp)
-                .offset(x = (40 + drift * 15).dp, y = ((-30) - drift * 20).dp)
-                .align(Alignment.CenterEnd),
-            shape = RoundedCornerShape(80.dp),
-            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
-        ) {}
+        // Metrolist WelcomeBackdrop equivalent
+        MetrolistStyleWelcomeBackdrop(paused = paused)
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 28.dp)
-                .padding(bottom = 8.dp),
-            verticalArrangement = Arrangement.Bottom
-        ) {
-            Text(
-                text = "第 1 步，共 2 步",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "欢迎使用 AnLuaX Studio",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "首次使用前，请设置存储与系统权限，以便创建工程、读写项目并完成编译。",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "支持完整 Lua 工程流 · Material 3 Expressive",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+        Column(Modifier.fillMaxSize()) {
+            // Top bar like Metrolist: icon + name + pause
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 12.dp, top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_app_icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { paused = !paused }) {
+                    Icon(
+                        imageVector = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                        contentDescription = if (paused) "播放" else "暂停"
+                    )
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 8.dp)
+            ) {
+                Text(
+                    text = "第 1 步，共 2 步",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "欢迎使用 AnLuaX Studio",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "首次使用前，请设置存储与系统权限，以便创建工程、读写项目并完成编译。",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+            }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun MetrolistStyleWelcomeBackdrop(paused: Boolean) {
+    val motion = remember { Animatable(0f) }
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val accent = MaterialTheme.colorScheme.primary
+    val surface = MaterialTheme.colorScheme.surface
+    LaunchedEffect(paused) {
+        if (!paused) {
+            motion.animateTo(0f, tween(300, easing = FastOutSlowInEasing))
+            while (true) {
+                motion.animateTo(1f, tween(9000, easing = FastOutSlowInEasing))
+                motion.animateTo(0f, tween(9000, easing = FastOutSlowInEasing))
+            }
+        }
+    }
+    // Prefer MaterialShapes cookie morph when available
+    val path = remember { Path() }
+    Canvas(Modifier.fillMaxSize()) {
+        val progress = motion.value
+        val diameter = minOf(size.width * 1.15f, size.height * 0.9f)
+        // large soft oval stroke (Metrolist)
+        rotate(-24f + progress * 8f, pivot = Offset(size.width * 0.2f, size.height * 0.85f)) {
+            drawOval(
+                color = outline,
+                topLeft = Offset(-size.width * 0.7f, size.height * (0.43f + progress * 0.04f)),
+                size = Size(size.width * 2.3f, size.height * 1.3f),
+                style = Stroke(width = 1.5.dp.toPx())
+            )
+        }
+        // cookie-ish blob via rounded circle approximation + soft fill
+        val cx = size.width * 0.72f
+        val cy = size.height * 0.18f - progress * size.height * 0.08f
+        val r = diameter * 0.42f
+        drawCircle(
+            color = surface,
+            radius = r,
+            center = Offset(cx, cy)
+        )
+        drawCircle(
+            color = accent.copy(alpha = 0.06f),
+            radius = r,
+            center = Offset(cx, cy)
+        )
+        drawCircle(
+            color = outline,
+            radius = r,
+            center = Offset(cx, cy),
+            style = Stroke(width = 1.5.dp.toPx())
+        )
+        // secondary softer blob
+        drawCircle(
+            color = outline.copy(alpha = 0.35f),
+            radius = r * 0.55f,
+            center = Offset(size.width * 0.15f, size.height * 0.08f + progress * 20f),
+            style = Stroke(width = 1.2.dp.toPx())
+        )
     }
 }
 
