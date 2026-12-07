@@ -237,7 +237,7 @@ fun WelcomeScreen(
         updatePermissionsState()
     }
 
-    val pageTransitionDuration = 300
+    val pageTransitionDuration = 450
     val pageTransitionEasing = LinearEasing
 
     val pageTransitionSpec: AnimatedContentTransitionScope<Int>.() -> ContentTransform = {
@@ -371,7 +371,7 @@ fun WelcomeScreen(
                         else -> true
                     }
 
-                    FilledTonalButton(
+                    Button(
                         onClick = {
                             if (isLastPage) {
                                 saveWelcomeCompleted(context)
@@ -383,20 +383,23 @@ fun WelcomeScreen(
                             }
                         },
                         enabled = canProceed,
-                        colors = ButtonDefaults.filledTonalButtonColors(
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
                     ) {
                         if (isLastPage) {
-                            Text(stringResource(R.string.welcome_start))
+                            Text(stringResource(R.string.welcome_start), fontWeight = FontWeight.SemiBold)
                         } else {
-                            Text(stringResource(R.string.welcome_step_next))
+                            Text("开始设置", fontWeight = FontWeight.SemiBold)
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 Icons.Filled.ArrowForward,
-                                contentDescription = stringResource(R.string.welcome_step_next),
+                                contentDescription = null,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -409,65 +412,67 @@ fun WelcomeScreen(
 
 @Composable
 fun WelcomePage1() {
-    // Metrolist-inspired onboarding hero + feature cards
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+    // Metrolist-style first page: organic top decoration + bottom copy
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Soft organic blobs (top)
         Surface(
-            modifier = Modifier.size(96.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Icon(
-                    imageVector = Icons.Filled.Code,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(28.dp))
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.welcome_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(36.dp))
-        Column(
+            modifier = Modifier
+                .size(280.dp)
+                .offset(x = 80.dp, y = (-60).dp)
+                .align(Alignment.TopEnd),
+            shape = RoundedCornerShape(120.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        ) {}
+        Surface(
+            modifier = Modifier
+                .size(200.dp)
+                .offset(x = (-40).dp, y = 40.dp)
+                .align(Alignment.TopStart),
+            shape = RoundedCornerShape(100.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+        ) {}
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .height(180.dp)
+                .align(Alignment.BottomCenter)
+                .offset(y = 40.dp),
+            shape = RoundedCornerShape(topStart = 80.dp, topEnd = 80.dp),
+            color = MaterialTheme.colorScheme.surface
+        ) {}
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 28.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.Bottom
         ) {
-            FeatureItemSimple(
-                icon = Icons.Filled.Edit,
-                title = stringResource(R.string.welcome_feature_editor_title),
-                description = stringResource(R.string.welcome_feature_editor_desc)
+            Text(
+                text = "第 1 步，共 2 步",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            FeatureItemSimple(
-                icon = Icons.Filled.PlayArrow,
-                title = stringResource(R.string.welcome_feature_run_title),
-                description = stringResource(R.string.welcome_feature_run_desc)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "欢迎使用 AnLuaX Studio",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
-            FeatureItemSimple(
-                icon = Icons.Filled.Folder,
-                title = stringResource(R.string.welcome_feature_project_title),
-                description = stringResource(R.string.welcome_feature_project_desc)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "首次使用前，请完成权限设置，以便创建工程、读写项目文件并编译。",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "支持 Lua 工程 · Material 3 Expressive",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }

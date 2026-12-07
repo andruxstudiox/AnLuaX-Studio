@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -785,10 +786,10 @@ fun AppHeaderSection(
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
-                // QQ avatar 511651251
-                AsyncImage(
-                    model = "https://q1.qlogo.cn/g?b=qq&nk=511651251&s=640",
-                    contentDescription = "SyntaxError",
+                // App badge (user-provided geometric icon)
+                Image(
+                    painter = painterResource(id = R.drawable.ic_about_badge),
+                    contentDescription = "AnLuaX Studio",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -867,15 +868,23 @@ fun DeveloperChip(
         ) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(28.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                if (actualIconResId != 0) {
+                // SyntaxError -> QQ 511651251 avatar
+                if (dev.nameResId == R.string.dev_w_name) {
+                    AsyncImage(
+                        model = "https://q1.qlogo.cn/g?b=qq&nk=511651251&s=100",
+                        contentDescription = "SyntaxError",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (actualIconResId != 0) {
                     Icon(
                         painter = painterResource(id = actualIconResId),
-                        contentDescription = "${context.getString(dev.nameResId)}",
+                        contentDescription = context.getString(dev.nameResId),
                         modifier = Modifier.size(16.dp),
                         tint = Color.Unspecified
                     )
