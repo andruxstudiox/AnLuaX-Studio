@@ -12,6 +12,11 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -24,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -412,40 +418,50 @@ fun WelcomeScreen(
 
 @Composable
 fun WelcomePage1() {
-    // Metrolist-style first page: organic top decoration + bottom copy
+    // Metrolist-style welcome: animated organic backdrop + bottom copy
+    val infinite = rememberInfiniteTransition(label = "welcome_blobs")
+    val drift by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(9000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "drift"
+    )
     Box(modifier = Modifier.fillMaxSize()) {
-        // Soft organic blobs (top)
         Surface(
             modifier = Modifier
-                .size(280.dp)
-                .offset(x = 80.dp, y = (-60).dp)
-                .align(Alignment.TopEnd),
-            shape = RoundedCornerShape(120.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                .size(300.dp)
+                .offset(x = (60 + drift * 40).dp, y = ((-80) + drift * 30).dp)
+                .align(Alignment.TopEnd)
+                .graphicsLayer { rotationZ = drift * 12f },
+            shape = RoundedCornerShape(140.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
         ) {}
         Surface(
             modifier = Modifier
-                .size(200.dp)
-                .offset(x = (-40).dp, y = 40.dp)
-                .align(Alignment.TopStart),
-            shape = RoundedCornerShape(100.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+                .size(220.dp)
+                .offset(x = ((-50) - drift * 20).dp, y = (20 + drift * 25).dp)
+                .align(Alignment.TopStart)
+                .graphicsLayer { rotationZ = -drift * 10f },
+            shape = RoundedCornerShape(110.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
         ) {}
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)
-                .align(Alignment.BottomCenter)
-                .offset(y = 40.dp),
-            shape = RoundedCornerShape(topStart = 80.dp, topEnd = 80.dp),
-            color = MaterialTheme.colorScheme.surface
+                .size(160.dp)
+                .offset(x = (40 + drift * 15).dp, y = ((-30) - drift * 20).dp)
+                .align(Alignment.CenterEnd),
+            shape = RoundedCornerShape(80.dp),
+            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
         ) {}
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 28.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.Bottom
         ) {
             Text(
@@ -462,13 +478,13 @@ fun WelcomePage1() {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "首次使用前，请完成权限设置，以便创建工程、读写项目文件并编译。",
+                text = "首次使用前，请设置存储与系统权限，以便创建工程、读写项目并完成编译。",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "支持 Lua 工程 · Material 3 Expressive",
+                text = "支持完整 Lua 工程流 · Material 3 Expressive",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -514,6 +530,11 @@ fun PermissionsPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Text(
+                    text = "第 2 步，共 2 步",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     stringResource(R.string.welcome_permissions_title),
                     style = MaterialTheme.typography.headlineLarge,
