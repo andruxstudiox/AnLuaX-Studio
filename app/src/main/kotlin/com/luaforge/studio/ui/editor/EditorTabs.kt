@@ -14,6 +14,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +29,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -252,6 +255,8 @@ fun FileTabView(
                                     SideEffect {
                                         tabPositions = tabPositionsList
                                     }
+                                    // pill tabs — no underline indicator
+                                }
 
                                     if (tabPositionsList.isNotEmpty() && pagerState.currentPage < tabPositionsList.size) {
                                         Box(
@@ -295,10 +300,11 @@ fun FileTabView(
                                         val baseDisplayName = getDisplayName(editorState, hasConflict)
                                         val displayName = if (isModified) "*$baseDisplayName" else baseDisplayName
 
-                                        Tab(
-                                            selected = pagerState.currentPage == index,
+                                        // Pill tab (reference M3 Expressive)
+                                        val selected = pagerState.currentPage == index
+                                        Surface(
                                             onClick = {
-                                                if (pagerState.currentPage == index) {
+                                                if (selected) {
                                                     expandedTabIndex = index
                                                 } else {
                                                     scope.launch {
@@ -306,22 +312,50 @@ fun FileTabView(
                                                     }
                                                 }
                                             },
-                                            selectedContentColor = MaterialTheme.colorScheme.primary,
-                                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                                            text = {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                                ) {
-                                                    FileTabIcon(editorState.file.name)
-                                                    Text(
-                                                        text = displayName,
-                                                        maxLines = 1,
-                                                        overflow =  TextOverflow.MiddleEllipsis
-                                                    )
-                                                }
+                                            shape = RoundedCornerShape(50),
+                                            color = if (selected)
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            else
+                                                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                // status dot
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(8.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            if (isModified) MaterialTheme.colorScheme.error
+                                                            else if (selected) MaterialTheme.colorScheme.primary
+                                                            else MaterialTheme.colorScheme.outlineVariant
+                                                        )
+                                                )
+                                                FileTabIcon(editorState.file.name)
+                                                Text(
+                                                    text = displayName,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.MiddleEllipsis,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = if (selected)
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    else
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.Filled.Close,
+                                                    contentDescription = stringResource(R.string.close),
+                                                    modifier = Modifier
+                                                        .size(16.dp)
+                                                        .clickable { viewModel.closeFile(index) },
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
-                                        )
+                                        }
 
                                         DropdownMenu(
                                             expanded = expandedTabIndex == index,

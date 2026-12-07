@@ -1,6 +1,16 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.luaforge.studio.ui.editor
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -83,33 +93,47 @@ fun EditorTopBar(
 
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+            scrolledContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
             titleContentColor = MaterialTheme.colorScheme.onSurface,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ),
         title = {
-            Column {
-                Text(
-                    appName,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_app_icon),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
                 )
-                AnimatedContent(
-                    targetState = currentFileName,
-                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
-                    label = "editor_file_name"
-                ) { name ->
-                    if (name.isNotEmpty()) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                Column {
+                    Text(
+                        appName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    AnimatedContent(
+                        targetState = currentFileName,
+                        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                        label = "editor_file_name"
+                    ) { name ->
+                        if (name.isNotEmpty()) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -138,37 +162,47 @@ fun EditorTopBar(
                 Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.code_editor_redo))
             }
 
-            IconButton(onClick = {
-                scope.launch {
-                    viewModel.saveAllFilesSilently()
-
-                    val mainLuaFile = File(projectPath, "main.lua")
-
-                    if (!mainLuaFile.exists() || !mainLuaFile.isFile) {
-                        toast.showToast(context.getString(R.string.code_editor_main_lua_not_found))
-                        return@launch
+            // Run — filled circular primary (reference UI)
+            FilledIconButton(
+                onClick = {
+                    scope.launch {
+                        viewModel.saveAllFilesSilently()
+                        val mainLuaFile = File(projectPath, "main.lua")
+                        if (!mainLuaFile.exists() || !mainLuaFile.isFile) {
+                            toast.showToast(context.getString(R.string.code_editor_main_lua_not_found))
+                            return@launch
+                        }
+                        try {
+                            val intent = Intent(context, com.androlua.LuaActivity::class.java)
+                            intent.data = Uri.fromFile(mainLuaFile)
+                            context.startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            toast.showToast(context.getString(R.string.code_editor_install_not_found))
+                        } catch (_: SecurityException) {
+                            toast.showToast(context.getString(R.string.code_editor_install_permission_denied))
+                        } catch (e: Exception) {
+                            LogCatcher.e("CodeEditScreen", "启动失败", e)
+                            toast.showToast(context.getString(R.string.code_editor_run_failed, e.message))
+                        }
                     }
-
-                    try {
-                        val intent = Intent(context, com.androlua.LuaActivity::class.java)
-                        intent.data = Uri.fromFile(mainLuaFile)
-                        context.startActivity(intent)
-
-                    } catch (_: ActivityNotFoundException) {
-                        toast.showToast(context.getString(R.string.code_editor_install_not_found))
-                    } catch (_: SecurityException) {
-                        toast.showToast(context.getString(R.string.code_editor_install_permission_denied))
-                    } catch (e: Exception) {
-                        LogCatcher.e("CodeEditScreen", "启动失败", e)
-                        toast.showToast(context.getString(R.string.code_editor_run_failed, e.message))
-                    }
-                }
-            }) {
+                },
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier.size(44.dp)
+            ) {
                 Icon(Icons.Filled.PlayArrow, stringResource(R.string.code_editor_run))
             }
 
             Box {
-                IconButton(onClick = { onMoreMenuExpandedChange(true) }) {
+                FilledTonalIconButton(
+                    onClick = { onMoreMenuExpandedChange(true) },
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ),
+                    modifier = Modifier.size(40.dp)
+                ) {
                     Icon(Icons.Filled.MoreVert, stringResource(R.string.code_editor_more))
                 }
                 EditorMoreMenu(

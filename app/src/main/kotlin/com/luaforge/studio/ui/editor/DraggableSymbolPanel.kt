@@ -502,7 +502,7 @@ private fun SymbolButton(
     Surface(
         modifier = Modifier
             .height(36.dp)
-            .clip(MaterialTheme.shapes.small)
+            .clip(androidx.compose.foundation.shape.CircleShape)
             .clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.background
     ) {
