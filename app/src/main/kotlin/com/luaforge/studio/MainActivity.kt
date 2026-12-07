@@ -1044,7 +1044,7 @@ fun MainScreen(
                                             }
                                             Spacer(modifier = Modifier.height(10.dp))
                                             Text(
-                                                text = "QQ 511651251 · 群 1134099664",
+                                                text = "群 869912171",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

@@ -30,6 +30,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -203,7 +205,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 description = "",
                 color = Color(0xFF8D4A5A),
                 iconResId = R.drawable.ic_w,
-                url = "https://github.com/wisyh"
+                url = "https://github.com/andruxstudiox"
             ),
             Developer(
                 nameResId = R.string.dev_kotlin_name,
@@ -282,13 +284,7 @@ fun AboutScreen(onBack: () -> Unit) {
 
         item {
             Spacer(modifier = Modifier.height(8.dp))
-            // Author QQ
-            Text(
-                text = stringResource(R.string.author_qq),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            )
+)
 
             SectionTitle(stringResource(R.string.community_title))
 
@@ -298,7 +294,7 @@ fun AboutScreen(onBack: () -> Unit) {
                         LogCatcher.i("AboutScreen", "打开QQ群")
                         val intent = Intent(
                             Intent.ACTION_VIEW,
-                            "https://qun.qq.com/universal-share/share?ac=1&authKey=fHBSdBajwT9XrPXNUDcaHH17V%2F9xWMrW1qoPGaRgnznVc5MnD%2BW9%2BJr9dtl5J&busi_data=eyJncm91cENvZGUiOiI2NTUzMjAxMTIiLCJ0b2tlbiI6ImdpYmcxUG16a2JvZHROVzJzVkVKdTBrekxEankxNlYza0NwaXNUNW9xNHk1bVBCNXdrMG40ZnVzK0Y2Z0VwbnEiLCJ1aW4iOiIxNDQ3MDE3NzAxIn0%3D&data=9sSl5HKUN9A82WDrHO0ixxwNEEKTiRmbpG-5AhdhGft7lEaUrorDneokip8GNMS47lVst25Mi8NE4MAod9SdPA&svctype=4&tempid=h5_group_info".toUri()
+                            "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=869912171&card_type=group&source=qrcode".toUri()
                         )
                         context.startActivity(intent)
                     } catch (e: Exception) {
@@ -790,11 +786,12 @@ fun AppHeaderSection(
             shadowElevation = 0.dp
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_studio),
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                // QQ avatar 511651251
+                AsyncImage(
+                    model = "https://q1.qlogo.cn/g?b=qq&nk=511651251&s=640",
+                    contentDescription = "SyntaxError",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
                 )
             }
         }
