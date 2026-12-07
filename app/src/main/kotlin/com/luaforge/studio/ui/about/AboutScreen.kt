@@ -30,7 +30,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import AsyncImage
+import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
@@ -284,7 +284,6 @@ fun AboutScreen(onBack: () -> Unit) {
 
         item {
             Spacer(modifier = Modifier.height(8.dp))
-)
 
             SectionTitle(stringResource(R.string.community_title))
 
