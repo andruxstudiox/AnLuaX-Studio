@@ -32,7 +32,8 @@ fun QuickActionToolbar(
 ) {
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.background,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 1.dp,
     ) {
         Row(
             modifier = Modifier
@@ -56,8 +57,8 @@ fun QuickActionButton(
 ) {
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.background,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer,
         onClick = action.onClick
     ) {
         Box(
@@ -67,7 +68,8 @@ fun QuickActionButton(
         ) {
             Text(
                 text = stringResource(action.labelResId),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

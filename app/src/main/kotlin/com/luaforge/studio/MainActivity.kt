@@ -1654,7 +1654,7 @@ class MainActivity : ComponentActivity() {
 
             var shouldShowWelcome by remember { mutableStateOf(shouldShowWelcomeScreen(this@MainActivity)) }
 
-            Crossfade(targetState = shouldShowWelcome, animationSpec = tween(500)) { showWelcome ->
+            Crossfade(targetState = shouldShowWelcome, animationSpec = tween(220)) { showWelcome ->
                 if (showWelcome) {
                     WelcomeScreen(
                         onComplete = {

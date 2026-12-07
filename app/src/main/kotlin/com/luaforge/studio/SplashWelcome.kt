@@ -94,14 +94,13 @@ class SplashWelcome : ComponentActivity() {
      * Handles splash screen logic including settings loading and resource extraction
      */
     private suspend fun handleSplashLogic() {
+        // 尽快 setContent：settings 与 checkInfo 放到 IO，减少主路径阻塞
         try {
             SettingsManager.loadSavedSettings(this@SplashWelcome)
         } catch (e: Exception) {
             LogCatcher.e("SplashWelcome", "加载设置失败", e)
         }
 
-        // 语言处理：仅在已持久化用户设置语言时应用；不匹配时不阻塞启动流程
-        // （旧版本Android上此处曾因直接return导致从未调用setupSplashUI而白屏卡住）
         try {
             val savedLanguageTag = SettingsManager.currentSettings.languageTag
             val currentLanguageTag = getCurrentAppLanguageTag()
@@ -113,8 +112,6 @@ class SplashWelcome : ComponentActivity() {
         }
 
         val shouldUpdate = checkInfo()
-
-        // 立即显示 UI，避免后台初始化阻塞导致白屏
         setupSplashUI(shouldUpdate)
 
         // 后台初始化（不阻塞 UI；独立作用域，不随 Activity 销毁被取消）
@@ -379,21 +376,24 @@ fun SplashScreen(
     shouldUpdate: Boolean,
     onCheckComplete: (Boolean) -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition()
+    val infiniteTransition = rememberInfiniteTransition(label = "splash")
 
     val progress by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 1500,
+                durationMillis = 1200,
                 easing = LinearEasing
             ),
             repeatMode = RepeatMode.Restart
-        )
+        ),
+        label = "splash_progress"
     )
 
-    LaunchedEffect(Unit) {
+    // 首帧后尽快进入主流程，避免长时间停在启动页
+    LaunchedEffect(shouldUpdate) {
+        kotlinx.coroutines.delay(180)
         onCheckComplete(shouldUpdate)
     }
 
@@ -415,7 +415,7 @@ fun SplashScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    painter = painterResource(id = R.drawable.ic_app_icon),
                     contentDescription = null,
                     modifier = Modifier
                         .size(130.dp)

@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar" />
+    <style name="AppTheme" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/md_theme_green_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowSplashScreenBackground">@color/md_theme_green_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_app_icon</item>
+    </style>
 
     <!-- Green -->
     <style name="Theme.Material3.Green" parent="@style/Theme.Material3.Light">
