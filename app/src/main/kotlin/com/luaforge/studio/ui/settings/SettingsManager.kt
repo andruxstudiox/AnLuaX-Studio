@@ -144,7 +144,7 @@ object SettingsManager {
         val preferences = context.dataStore.data.first()
 
         val themeType = ThemeType.valueOf(
-            preferences[PreferencesKeys.THEME_TYPE] ?: "GREEN"
+            preferences[PreferencesKeys.THEME_TYPE] ?: "PINK"
         )
         val darkMode = DarkMode.valueOf(
             preferences[PreferencesKeys.DARK_MODE] ?: "FOLLOW_SYSTEM"
@@ -391,7 +391,7 @@ object SettingsManager {
 }
 
 data class SettingsData(
-    val themeType: ThemeType = ThemeType.GREEN,
+    val themeType: ThemeType = ThemeType.PINK,
     val darkMode: DarkMode = DarkMode.FOLLOW_SYSTEM,
     val projectStoragePath: String = "/storage/emulated/0/LuaForge-Studio/project/",
     val fontSizeScale: Float = 1.0f,

@@ -64,16 +64,16 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            keyAlias = "luaappxcore"
-            keyPassword = "luaappxcore"
-            storeFile = rootProject.file("debug.keystore")
-            storePassword = "luaappxcore"
+            keyAlias = "anluax"
+            keyPassword = "anluax2026"
+            storeFile = rootProject.file("anluax-release.keystore")
+            storePassword = "anluax2026"
         }
         create("release") {
-            keyAlias = "luaappxcore"
-            keyPassword = "luaappxcore"
-            storeFile = rootProject.file("debug.keystore")
-            storePassword = "luaappxcore"
+            keyAlias = "anluax"
+            keyPassword = "anluax2026"
+            storeFile = rootProject.file("anluax-release.keystore")
+            storePassword = "anluax2026"
         }
     }
 

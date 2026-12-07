@@ -965,62 +965,81 @@ fun MainScreen(
                                 SideEffect {
                                     showExtendedFab = true
                                 }
-                                // AnLuaX 深度定制空状态 — 几何大圆 + 双层圆环
-                                Box(
+                                // AnLuaX v2 全页重设计空状态
+                                Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(32.dp),
-                                    contentAlignment = Alignment.Center
+                                        .padding(horizontal = 28.dp),
+                                    verticalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Surface(
-                                                modifier = Modifier.size(160.dp),
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                                                tonalElevation = 0.dp
-                                            ) {}
-                                            Surface(
-                                                modifier = Modifier.size(112.dp),
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                tonalElevation = 0.dp
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        Icons.Outlined.FolderOpen,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        modifier = Modifier.size(48.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.height(28.dp))
+                                    Column(modifier = Modifier.padding(top = 48.dp)) {
                                         Text(
-                                            text = stringResource(R.string.no_projects),
-                                            style = MaterialTheme.typography.headlineSmall,
+                                            text = "开始创作",
+                                            style = MaterialTheme.typography.displaySmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
-                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Spacer(modifier = Modifier.height(12.dp))
                                         Text(
-                                            text = stringResource(R.string.create_first_project),
+                                            text = "还没有 Lua 项目。\n创建一个工程，马上进入编辑与编译。",
                                             style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
+                                        )
+                                        Spacer(modifier = Modifier.height(28.dp))
+                                        // 几何装饰条
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            Surface(
+                                                modifier = Modifier.size(56.dp),
+                                                shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.primary
+                                            ) {}
+                                            Surface(
+                                                modifier = Modifier
+                                                    .width(96.dp)
+                                                    .height(56.dp),
+                                                shape = RoundedCornerShape(28.dp),
+                                                color = MaterialTheme.colorScheme.primaryContainer
+                                            ) {}
+                                            Surface(
+                                                modifier = Modifier.size(56.dp),
+                                                shape = RoundedCornerShape(18.dp),
+                                                color = MaterialTheme.colorScheme.tertiaryContainer
+                                            ) {}
+                                        }
+                                    }
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 96.dp),
+                                        horizontalAlignment = Alignment.Start
+                                    ) {
+                                        Surface(
+                                            onClick = onNavigateToNewProject,
+                                            shape = RoundedCornerShape(28.dp),
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(64.dp)
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.fillMaxSize()
+                                            ) {
+                                                Text(
+                                                    text = "＋  创建第一个项目",
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onPrimary
+                                                )
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        Text(
+                                            text = "支持 Lua 工程 · 模板 · 一键编译",
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        Spacer(modifier = Modifier.height(24.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(50),
-                                            color = MaterialTheme.colorScheme.secondaryContainer
-                                        ) {
-                                            Text(
-                                                text = "Material 3 · Geometric",
-                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                                            )
-                                        }
                                     }
                                 }
                             } else {
