@@ -1015,8 +1015,7 @@ fun MainScreen(
                                             )
                                             Spacer(modifier = Modifier.height(10.dp))
                                             Text(
-                                                text = "用几何化工具流创建 Lua 工程，
-编辑、编译、打包一条线完成。",
+                                                text = "用几何化工具流创建 Lua 工程，编辑、编译、打包一条线完成。",
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
