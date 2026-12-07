@@ -1021,7 +1021,7 @@ fun MainScreen(
                                             )
                                             Spacer(modifier = Modifier.height(28.dp))
                                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                                Surface(Modifier = Modifier.size(64.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
+                                                Surface(modifier = Modifier.size(64.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
                                                 Surface(modifier = Modifier.width(96.dp).height(64.dp), shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.secondaryContainer) {}
                                                 Surface(modifier = Modifier.size(64.dp), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {}
                                             }
