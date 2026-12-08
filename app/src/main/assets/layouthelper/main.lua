@@ -47,11 +47,23 @@ try
   activity.finish()
 end
 
+-- Prefer Material 3 Expressive theme when available
+pcall(function()
+  local R = bindClass "com.luaforge.studio.R"
+  activity.setTheme(R.style.Theme_Material3_Expressive or R.style.Theme_Material3_Green)
+end)
+pcall(function()
+  local EdgeToEdge = bindClass "androidx.activity.EdgeToEdge"
+  EdgeToEdge.enable(activity)
+end)
+
 activity
 .setContentView(loadlayout("layouthelper"))
 .setSupportActionBar(toolbar)
 .getSupportActionBar()
 .setDisplayHomeAsUpEnabled(true)
+.getSupportActionBar()
+.setSubtitle("可视化编辑 · Expressive")
 
 activity.decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
 

@@ -73,16 +73,17 @@ function _M.dumplayout(t, indent, isRoot)
 end
 
 local function getDefaultLayoutDrawable()
+  -- M3 Expressive dashed outline with larger radius
   return GradientDrawable()
-  .setStroke(dp2px(1), Colors.colorOutline, dp2px(4), dp2px(5))
-  .setGradientRadius(700)
-  .setGradientType(1)
+  .setCornerRadius(dp2px(20))
+  .setStroke(dp2px(2), Colors.colorOutline, dp2px(6), dp2px(6))
+  .setColor(0x18FFFFFF)
 end
 _M.getDefaultLayoutDrawable = getDefaultLayoutDrawable
 
 local function getSelectLayoutDrawable()
   return GradientDrawable()
-  .setStroke(dp2px(1), Colors.colorPrimary, 0, 0)
+  .setCornerRadius(dp2px(20)).setStroke(dp2px(3), Colors.colorPrimary, 0, 0)
   .setGradientRadius(700)
   .setGradientType(1)
 end
