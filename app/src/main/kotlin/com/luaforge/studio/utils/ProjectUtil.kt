@@ -373,6 +373,7 @@ object ProjectUtil {
             applicationMap["label"] = projectName
             applicationMap["debugmode"] = debugMode
             jsonMap["application"] = applicationMap
+            // lua_version preserved if present; callers may set via key
 
             // 更新全局Utils
             if (globalUtils.isNotEmpty()) {
@@ -410,7 +411,8 @@ object ProjectUtil {
         projectName: String,
         packageName: String,
         debugMode: Boolean,
-        globalUtils: List<String>
+        globalUtils: List<String>,
+        luaVersion: String = "5.4"
     ) {
         val settingsFile = File(projectDir, "settings.json")
 
@@ -433,6 +435,7 @@ object ProjectUtil {
                 "label" to projectName,
                 "debugmode" to debugMode
             ),
+            "lua_version" to luaVersion,
             "user_permission" to listOf(
                 "WRITE_EXTERNAL_STORAGE",
                 "READ_EXTERNAL_STORAGE",

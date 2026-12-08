@@ -23,6 +23,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -52,6 +53,7 @@ import com.luaforge.studio.files.FileTree
 import com.luaforge.studio.ui.analyse.AnalyseScreen
 import com.luaforge.studio.ui.attribute.AttributeScreen
 import com.luaforge.studio.ui.components.ColorPickerDialog
+import com.luaforge.studio.ui.components.ContainedLoadingIndicator
 import com.luaforge.studio.ui.components.EdgeSwipeDismissibleDrawer
 import com.luaforge.studio.ui.editor.viewmodel.EditorViewModel
 import com.luaforge.studio.ui.javaapi.JavaApiScreen
@@ -113,6 +115,8 @@ fun CodeEditScreen(
     var showInstallDialog by remember { mutableStateOf(false) }
     var apkFilePath by remember { mutableStateOf<String?>(null) }
     var isBuilding by remember { mutableStateOf(false) }
+    var buildLogText by remember { mutableStateOf("") }
+    var showBuildLogDialog by remember { mutableStateOf(false) }
     var isCompilingFile by remember { mutableStateOf(false) }
     var showInitialLoader by remember { mutableStateOf(!viewModel.hasShownInitialLoader) }
     var tabBarRendered by remember { mutableStateOf(false) }
@@ -305,19 +309,36 @@ fun CodeEditScreen(
         scope.launch {
             viewModel.saveAllFilesSilently()
             isBuilding = true
+            showBuildLogDialog = true
+            buildLogText = "正在准备构建…
+"
+            buildLogText += "读取项目配置 settings.json
+"
             val result = try {
+                buildLogText += "开始打包工程资源与 Lua 脚本…
+"
                 this.async<String>(Dispatchers.IO) { buildProject(context, projectPath) }.await()
             } catch (e: Exception) {
                 LogCatcher.e("CodeEditScreen", "构建协程异常", e)
+                buildLogText += "构建异常：${e.message}
+"
                 "error: ${context.getString(R.string.code_editor_build_exception, e.message)}"
             }
             if (result.startsWith("error:")) {
-                toast.showToast(context.getString(R.string.code_editor_build_failed, result.substringAfter("error: ")))
+                val err = result.substringAfter("error: ")
+                buildLogText += "构建失败：$err
+"
+                toast.showToast(context.getString(R.string.code_editor_build_failed, err))
             } else {
+                buildLogText += "构建成功
+输出：$result
+"
                 apkFilePath = result
                 showInstallDialog = true
             }
             isBuilding = false
+            buildLogText += "构建流程结束
+"
         }
     }
 
@@ -339,6 +360,44 @@ fun CodeEditScreen(
             }
             isBackingUp = false
         }
+    }
+
+
+    if (showBuildLogDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isBuilding) showBuildLogDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("build_log", buildLogText))
+                    scope.launch { toast.showToast("已复制构建日志") }
+                }) { Text("复制") }
+            },
+            dismissButton = {
+                TextButton(onClick = { if (!isBuilding) showBuildLogDialog = false }) {
+                    Text(if (isBuilding) "构建中…" else "关闭")
+                }
+            },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (isBuilding) ContainedLoadingIndicator(size = 28.dp)
+                    Text("构建日志")
+                }
+            },
+            text = {
+                androidx.compose.foundation.rememberScrollState().let { st ->
+                    Text(
+                        text = buildLogText.ifBlank { "等待日志…" },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier
+                            .heightIn(max = 360.dp)
+                            .verticalScroll(st)
+                    )
+                }
+            },
+            shape = RoundedCornerShape(28.dp)
+        )
     }
 
     // ========== 新建文件/文件夹 ==========
@@ -934,7 +993,7 @@ fun EditorContent(
 
     Column(modifier = modifier) {
         val showProgressBar =
-            showInitialLoader || isBuilding || isAutoSaving || isCompilingFile || isCompletionLoading || isBackingUp
+            showInitialLoader || isAutoSaving || isCompilingFile || isCompletionLoading || isBackingUp
         AnimatedVisibility(visible = showProgressBar) {
             // 始终显示不确定进度条（无限循环）
             LinearProgressIndicator(

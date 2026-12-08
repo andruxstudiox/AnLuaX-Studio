@@ -45,6 +45,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import com.luaforge.studio.ui.components.ContainedLoadingIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -372,7 +373,7 @@ fun AboutScreen(onBack: () -> Unit) {
                             .padding(32.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(strokeWidth = 3.dp)
+                        ContainedLoadingIndicator(size = 36.dp)
                     }
                 } else if (libraryLicenses.isEmpty()) {
                     Text(

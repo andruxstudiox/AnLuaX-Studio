@@ -38,6 +38,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -95,13 +97,20 @@ data class TemplateItem(
     val previewUri: Uri? = null
 )
 
+enum class LuaVersion(val label: String, val value: String) {
+    LUA_53("Lua 5.3", "5.3"),
+    LUA_54("Lua 5.4", "5.4"),
+    LUA_55("Lua 5.5", "5.5");
+}
+
 data class NewProjectData(
     val projectName: String,
     val packageName: String,
     val debugMode: Boolean,
     val selectedTemplate: TemplateItem?,
     val iconUri: Uri?,
-    val globalUtils: List<String> = emptyList()
+    val globalUtils: List<String> = emptyList(),
+    val luaVersion: LuaVersion = LuaVersion.LUA_54
 )
 
 enum class NewProjectPage {
@@ -127,6 +136,7 @@ fun NewProjectScreen(
     var selectedTemplate by remember { mutableStateOf<TemplateItem?>(null) }
     var projectIconUri by remember { mutableStateOf<Uri?>(null) }
     var selectedGlobalUtils by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var luaVersion by remember { mutableStateOf(LuaVersion.LUA_54) }
     var templates by remember { mutableStateOf<List<TemplateItem>>(emptyList()) }
     var isLoadingTemplates by remember { mutableStateOf(true) }
     var isCreating by remember { mutableStateOf(false) }
@@ -208,7 +218,8 @@ fun NewProjectScreen(
                         projectName = projectName,
                         packageName = packageName,
                         debugMode = debugMode,
-                        globalUtils = selectedGlobalUtils.toList()
+                        globalUtils = selectedGlobalUtils.toList(),
+                        luaVersion = luaVersion.value
                     )
 
                     ProjectUtil.updateMainLuaFile(projectDir, projectName)
@@ -223,7 +234,8 @@ fun NewProjectScreen(
                             debugMode = debugMode,
                             selectedTemplate = selectedTemplate,
                             iconUri = projectIconUri,
-                            globalUtils = selectedGlobalUtils.toList()
+                            globalUtils = selectedGlobalUtils.toList(),
+                            luaVersion = luaVersion
                         )
                     )
                     onBack()
@@ -446,6 +458,8 @@ fun NewProjectScreen(
     onPackageNameChanged = { packageName = it },
     debugMode = debugMode,
     onDebugModeChanged = { debugMode = it },
+                            luaVersion = luaVersion,
+                            onLuaVersionChanged = { luaVersion = it },
     projectIconUri = projectIconUri,
     onProjectIconSelected = { uri -> projectIconUri = uri },
     selectedTemplate = selectedTemplate,
@@ -663,6 +677,8 @@ fun ProjectInfoPage(
     onPackageNameChanged: (String) -> Unit,
     debugMode: Boolean,
     onDebugModeChanged: (Boolean) -> Unit,
+    luaVersion: LuaVersion,
+    onLuaVersionChanged: (LuaVersion) -> Unit,
     projectIconUri: Uri?,
     onProjectIconSelected: (Uri?) -> Unit,
     selectedTemplate: TemplateItem?,
@@ -693,6 +709,52 @@ fun ProjectInfoPage(
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Lua version selector (top menu)
+            var luaMenuExpanded by remember { mutableStateOf(false) }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "项目语言",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box {
+                        TextButton(onClick = { luaMenuExpanded = true }) {
+                            Text(luaVersion.label)
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                        }
+                        DropdownMenu(
+                            expanded = luaMenuExpanded,
+                            onDismissRequest = { luaMenuExpanded = false },
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            LuaVersion.values().forEach { v ->
+                                DropdownMenuItem(
+                                    text = { Text(v.label) },
+                                    onClick = {
+                                        onLuaVersionChanged(v)
+                                        luaMenuExpanded = false
+                                    },
+                                    trailingIcon = {
+                                        if (v == luaVersion) {
+                                            Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             selectedTemplate?.let { template ->
                 Card(
                     modifier = Modifier
