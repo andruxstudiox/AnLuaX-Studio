@@ -640,10 +640,8 @@ fun CodeEditScreen(
                         onBack = { currentOverlay = OverlayScreen.NONE },
                         toast = toast,
                         onApplyImports = { merged ->
-                            viewModel.replaceCurrent(merged)
-                            scope.launch {
-                                viewModel.saveAllModifiedFiles(toast)
-                            }
+                            // 整文件写入（非搜索替换）
+                            viewModel.replaceCurrentFileContent(merged)
                         }
                     )
 
