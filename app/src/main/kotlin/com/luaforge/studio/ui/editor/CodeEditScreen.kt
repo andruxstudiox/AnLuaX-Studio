@@ -706,7 +706,11 @@ fun CodeEditScreen(
                                                 )
                                             }
                                         },
-                                        onBuildProject = onBuildProjectAction
+                                        onBuildProject = onBuildProjectAction,
+                                        onAnalyse = {
+                                            val codeContent = viewModel.activeFileState?.content ?: ""
+                                            currentOverlay = OverlayScreen.ANALYSE(codeContent, projectPath)
+                                        }
                                     )
                                 },
                                 content = { innerPadding ->

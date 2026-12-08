@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
@@ -86,7 +87,8 @@ fun EditorTopBar(
     onMoreMenuExpandedChange: (Boolean) -> Unit,
     isCompilingFile: Boolean,
     onCompileFile: () -> Unit,
-    onBuildProject: () -> Unit
+    onBuildProject: () -> Unit,
+    onAnalyse: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
 
@@ -196,6 +198,16 @@ fun EditorTopBar(
                 Icon(Icons.Filled.PlayArrow, stringResource(R.string.code_editor_run))
             }
 
+            FilledTonalIconButton(
+                onClick = onAnalyse,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                ),
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(Icons.Filled.Analytics, contentDescription = "导入分析")
+            }
+
             Box {
                 FilledTonalIconButton(
                     onClick = { onMoreMenuExpandedChange(true) },
@@ -232,7 +244,8 @@ fun EditorMoreMenu(
     projectPath: String,
     isCompilingFile: Boolean,
     onCompileFile: () -> Unit,
-    onBuildProject: () -> Unit
+    onBuildProject: () -> Unit,
+    onAnalyse: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     val settings = SettingsManager.currentSettings

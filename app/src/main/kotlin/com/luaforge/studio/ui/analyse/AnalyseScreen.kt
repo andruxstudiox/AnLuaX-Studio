@@ -35,6 +35,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import java.io.File
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,6 +100,9 @@ fun AnalyseScreen(
 
     // 状态
     var isLoading by remember { mutableStateOf(true) }
+    /** true = 当前文件；false = 工程全部 .lua/.aly */
+    var singleFileMode by remember { mutableStateOf(true) }
+    var fileCount by remember { mutableStateOf(1) }
     val classItems = remember { mutableStateListOf<ClassItem>() }
     val selectionState = remember { mutableStateMapOf<String, Boolean>() }
 
@@ -95,16 +111,35 @@ fun AnalyseScreen(
     var ambiguousItem by remember { mutableStateOf<ClassItem?>(null) }
     var onAmbiguousChoice by remember { mutableStateOf<(String?) -> Unit>({}) }
 
-    // 加载类映射并分析代码
-    LaunchedEffect(Unit) {
+    // 加载类映射并分析代码（单文件 / 全工程）
+    LaunchedEffect(singleFileMode, codeContent, projectPath) {
+        isLoading = true
         withContext(Dispatchers.IO) {
             try {
-                // 1. 加载 classMap.dat
                 val classMap = CompleteHashmapUtils.loadHashMapFromFile2(context, "classMap.dat")
                     ?: emptyMap()
-                // 2. 分析代码
-                val result = analyzeCodeForClasses(codeContent, classMap)
-                // 3. 将结果按短类名分组，合并同名类
+                val codes = mutableListOf<String>()
+                if (singleFileMode) {
+                    codes.add(codeContent)
+                    fileCount = 1
+                } else {
+                    val root = projectPath?.let { File(it) }
+                    if (root != null && root.isDirectory) {
+                        root.walkTopDown()
+                            .filter { it.isFile && (it.extension.equals("lua", true) || it.extension.equals("aly", true)) }
+                            .forEach { f ->
+                                try { codes.add(f.readText()) } catch (_: Exception) {}
+                            }
+                        fileCount = codes.size
+                    } else {
+                        codes.add(codeContent)
+                        fileCount = 1
+                    }
+                }
+                val result = mutableSetOf<String>()
+                for (code in codes) {
+                    result.addAll(analyzeCodeForClasses(code, classMap))
+                }
                 val grouped = result.groupBy { it.substringAfterLast('.') }
                 val items = grouped.map { (shortName, fullNames) ->
                     ClassItem(
@@ -112,9 +147,9 @@ fun AnalyseScreen(
                         candidates = fullNames.distinct().sorted()
                     )
                 }.sortedBy { it.shortName }
-
                 classItems.clear()
                 classItems.addAll(items)
+                selectionState.clear()
             } catch (e: Exception) {
                 LogCatcher.e("AnalyseScreen", "分析失败", e)
                 scope.launch { toast.showToast(context.getString(R.string.analyse_analysis_failed, e.message)) }
@@ -204,10 +239,28 @@ fun AnalyseScreen(
         onBack()
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.code_editor_analyse)) },
+            LargeTopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.code_editor_analyse),
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (singleFileMode)
+                                "当前文件 · ${classItems.size} 项"
+                            else
+                                "全部文件($fileCount) · ${classItems.size} 项",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cancel))
@@ -220,36 +273,32 @@ fun AnalyseScreen(
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
+                            onDismissRequest = { menuExpanded = false },
+                            shape = RoundedCornerShape(16.dp)
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.analyse_select_all)) },
-                                onClick = {
-                                    selectAll()
-                                    menuExpanded = false
-                                }
+                                onClick = { selectAll(); menuExpanded = false }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.analyse_invert_selection)) },
-                                onClick = {
-                                    invertSelection()
-                                    menuExpanded = false
-                                }
+                                onClick = { invertSelection(); menuExpanded = false }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.analyse_deselect_all)) },
-                                onClick = {
-                                    deselectAll()
-                                    menuExpanded = false
-                                }
+                                onClick = { deselectAll(); menuExpanded = false }
                             )
                         }
                     }
-                    // 复制按钮
                     IconButton(onClick = { copySelected() }) {
                         Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.analyse_copy_selected))
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.largeTopAppBarColors(
+                    containerColor = colorScheme.surface,
+                    scrolledContainerColor = colorScheme.surfaceContainer
+                )
             )
         }
     ) { paddingValues ->
@@ -266,19 +315,65 @@ fun AnalyseScreen(
                     ContainedLoadingIndicator()
                 }
             } else if (classItems.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.analyse_no_classes_detected),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colorScheme.onSurfaceVariant
-                    )
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = singleFileMode,
+                            onClick = { singleFileMode = true },
+                            label = { Text("单文件检查") },
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        FilterChip(
+                            selected = !singleFileMode,
+                            onClick = { singleFileMode = false },
+                            label = { Text("全部文件检查") },
+                            shape = RoundedCornerShape(16.dp),
+                            enabled = !projectPath.isNullOrBlank()
+                        )
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxSize().weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.analyse_no_classes_detected),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             } else {
+                Column(Modifier = Modifier.fillMaxSize()) {
+
+                // 单文件 / 全工程切换
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = singleFileMode,
+                        onClick = { singleFileMode = true },
+                        label = { Text("单文件检查") },
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    FilterChip(
+                        selected = !singleFileMode,
+                        onClick = { singleFileMode = false },
+                        label = { Text("全部文件检查") },
+                        shape = RoundedCornerShape(16.dp),
+                        enabled = !projectPath.isNullOrBlank()
+                    )
+                }
+
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().weight(1f),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(classItems) { item ->
@@ -291,6 +386,7 @@ fun AnalyseScreen(
                         )
                     }
                 }
+                } // Column
             }
         }
     }
