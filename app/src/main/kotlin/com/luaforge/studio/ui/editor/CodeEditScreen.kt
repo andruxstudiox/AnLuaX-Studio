@@ -207,7 +207,21 @@ fun CodeEditScreen(
             val data = result.data
             val newContent = data?.getStringExtra("layout_result")
             if (newContent != null) {
+                // 写回 .aly 内容
                 viewModel.replaceCurrentFileContent(newContent)
+                // 保存并自动补全工程内所需函数（main.lua / 关联脚本）
+                scope.launch {
+                    viewModel.saveAllModifiedFiles(toast)
+                    val patched = viewModel.ensureLayoutHelperRequiredFunctions(
+                        projectPath = projectPath,
+                        layoutFileName = viewModel.activeFileState?.file?.name
+                    )
+                    if (patched) {
+                        toast.showToast("布局已保存，并已补全所需函数")
+                    } else {
+                        toast.showToast("布局已保存")
+                    }
+                }
             }
         }
     }
@@ -485,6 +499,19 @@ fun CodeEditScreen(
                 toast.showToast(context.getString(R.string.code_editor_cannot_get_content))
             }
             return
+        }
+
+        // 始终从 assets 同步最新布局助手脚本（Expressive + 保存确认）
+        try {
+            val destDir = File(context.filesDir, "layouthelper")
+            if (!destDir.exists()) destDir.mkdirs()
+            context.assets.list("layouthelper")?.forEach { name ->
+                context.assets.open("layouthelper/$name").use { input ->
+                    File(destDir, name).outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+        } catch (e: Exception) {
+            LogCatcher.e("CodeEditScreen", "同步布局助手资源失败", e)
         }
 
         val layoutHelperPath = "${context.filesDir.absolutePath}/layouthelper/main.lua"

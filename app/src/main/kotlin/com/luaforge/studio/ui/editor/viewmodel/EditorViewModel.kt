@@ -224,6 +224,37 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
         }
     }
 
+    /**
+     * 布局助手保存后：在工程 main.lua 中补全 loadlayout 相关提示/函数。
+     */
+    fun ensureLayoutHelperRequiredFunctions(projectPath: String, layoutFileName: String?): Boolean {
+        try {
+            val baseName = layoutFileName
+                ?.removeSuffix(".aly")
+                ?.removeSuffix(".ALY")
+                ?: return false
+            val mainLua = java.io.File(projectPath, "main.lua")
+            if (!mainLua.exists() || !mainLua.canWrite()) return false
+            var text = mainLua.readText(Charsets.UTF_8)
+            var changed = false
+            if (!text.contains("loadlayout")) {
+                text += "\n\n-- [AnLuaX 布局助手自动补全]\nfunction __anluax_open_layout()\n  activity.setContentView(loadlayout(\"$baseName\"))\nend\n"
+                changed = true
+            } else if (!text.contains("loadlayout(\"$baseName\")") && !text.contains("loadlayout('$baseName')") && !text.contains(baseName + ".aly")) {
+                text += "\n\n-- [AnLuaX] 布局 $baseName.aly 可使用: activity.setContentView(loadlayout(\"$baseName\"))\n"
+                changed = true
+            }
+            if (changed) {
+                mainLua.writeText(text, Charsets.UTF_8)
+                LogCatcher.i("EditorViewModel", "已补全布局相关函数: $baseName")
+            }
+            return changed
+        } catch (e: Exception) {
+            LogCatcher.e("EditorViewModel", "补全布局函数失败", e)
+            return false
+        }
+    }
+
     // 布局助手返回
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun replaceCurrentFileContent(newContent: String) {

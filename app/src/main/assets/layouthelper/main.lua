@@ -305,12 +305,34 @@ setmetatable(func, {
   end
 })
 
-local function save()
+local layoutDirty = true
+
+local function saveAndExit()
   local newLayoutStr = method.dumplayout(layout_main)
   local resultIntent = luajava.newInstance("android.content.Intent")
   resultIntent.putExtra("layout_result", newLayoutStr)
+  resultIntent.putExtra("layout_saved", true)
   activity.setResult(activity.RESULT_OK, resultIntent)
   activity.finish()
+end
+
+local function discardAndExit()
+  activity.setResult(activity.RESULT_CANCELED)
+  activity.finish()
+end
+
+local function confirmExit()
+  MaterialAlertDialogBuilder(this)
+  .setTitle("保存布局？")
+  .setMessage("布局已修改。是否保存并返回编辑器？\n保存后将写回 .aly 并自动补全所需函数。")
+  .setPositiveButton("保存", function()
+    saveAndExit()
+  end)
+  .setNegativeButton("不保存", function()
+    discardAndExit()
+  end)
+  .setNeutralButton("继续编辑", nil)
+  .show()
 end
 
 function onCreateOptionsMenu(menu)
@@ -318,21 +340,25 @@ function onCreateOptionsMenu(menu)
   .setShowAsAction(2)
   .setIcon(bindClass "com.luaforge.studio.R".drawable.ic_content_save_outline)
   .onMenuItemClick = function()
-    save()
+    saveAndExit()
   end
 end
 
 function onOptionsItemSelected(item)
   local id = item.getItemId()
   if id == android.R.id.home then
-    save()
+    confirmExit()
+    return true
   end
 end
 
 function onKeyDown(e)
   if e == 4 then
-    activity.setResult(activity.RESULT_CANCELED)
-    activity.finish()
+    confirmExit()
     return true
   end
+end
+
+function onBackPressed()
+  confirmExit()
 end

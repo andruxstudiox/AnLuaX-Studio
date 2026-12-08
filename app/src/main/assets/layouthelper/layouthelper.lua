@@ -7,7 +7,7 @@ local NestedScrollView = bindClass "androidx.core.widget.NestedScrollView"
 local FrameLayout = bindClass "android.widget.FrameLayout"
 local Colors = require "Colors"
 
--- Material 3 Expressive shell (safe widgets for loadlayout)
+-- Material 3 Expressive shell
 return {
   CoordinatorLayout,
   layout_width = -1,
@@ -17,15 +17,16 @@ return {
     AppBarLayout,
     fitsSystemWindows = true,
     layout_width = -1,
-    backgroundColor = Colors.colorSurface,
+    backgroundColor = Colors.colorPrimaryContainer,
     elevation = "0dp",
     {
       MaterialToolbar,
       id = "toolbar",
       layout_width = -1,
-      layout_height = actionBarSize() + dp2px(12),
+      layout_height = actionBarSize() + dp2px(8),
       backgroundColor = Colors.colorPrimaryContainer,
       title = "布局助手",
+      subtitle = "Material 3 Expressive",
       layout_scrollFlags = 0,
       elevation = "0dp",
     },
@@ -47,8 +48,9 @@ return {
         layout_width = -1,
         layout_height = -1,
         layout_weight = 1,
-        padding = "12dp",
+        padding = "16dp",
         backgroundColor = Colors.colorSurfaceContainerLow,
+        elevation = "1dp",
         id = "root",
       },
     },
