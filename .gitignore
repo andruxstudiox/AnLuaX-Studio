@@ -27,6 +27,7 @@ render.experimental.xml
 
 # Keystore files
 *.jks
+!app/src/main/assets/signature.jks
 *.keystore
 !anluax-release.keystore
 
