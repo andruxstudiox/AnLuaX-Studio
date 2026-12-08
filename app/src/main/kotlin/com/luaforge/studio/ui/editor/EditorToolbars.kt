@@ -29,7 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
@@ -205,7 +205,7 @@ fun EditorTopBar(
                 ),
                 modifier = Modifier.size(40.dp)
             ) {
-                Icon(Icons.Filled.Analytics, contentDescription = "导入分析")
+                Icon(Icons.Filled.ManageSearch, contentDescription = "导入分析")
             }
 
             Box {

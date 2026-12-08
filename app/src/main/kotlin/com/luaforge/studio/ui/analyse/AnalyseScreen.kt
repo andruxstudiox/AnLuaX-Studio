@@ -325,14 +325,12 @@ fun AnalyseScreen(
                         FilterChip(
                             selected = singleFileMode,
                             onClick = { singleFileMode = true },
-                            label = { Text("单文件检查") },
-                            shape = RoundedCornerShape(16.dp)
+                            label = { Text("单文件检查") }
                         )
                         FilterChip(
                             selected = !singleFileMode,
                             onClick = { singleFileMode = false },
                             label = { Text("全部文件检查") },
-                            shape = RoundedCornerShape(16.dp),
                             enabled = !projectPath.isNullOrBlank()
                         )
                     }
@@ -348,7 +346,7 @@ fun AnalyseScreen(
                     }
                 }
             } else {
-                Column(Modifier = Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize()) {
 
                 // 单文件 / 全工程切换
                 Row(
@@ -360,14 +358,12 @@ fun AnalyseScreen(
                     FilterChip(
                         selected = singleFileMode,
                         onClick = { singleFileMode = true },
-                        label = { Text("单文件检查") },
-                        shape = RoundedCornerShape(16.dp)
+                        label = { Text("单文件检查") }
                     )
                     FilterChip(
                         selected = !singleFileMode,
                         onClick = { singleFileMode = false },
                         label = { Text("全部文件检查") },
-                        shape = RoundedCornerShape(16.dp),
                         enabled = !projectPath.isNullOrBlank()
                     )
                 }
