@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -89,7 +90,9 @@ fun AnalyseScreen(
     codeContent: String,
     projectPath: String? = null,
     onBack: () -> Unit,
-    toast: NonBlockingToastState
+    toast: NonBlockingToastState,
+    /** 将生成的 import 行自动写入当前编辑器 */
+    onApplyImports: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -181,58 +184,97 @@ fun AnalyseScreen(
         }
     }
 
-    // 处理复制选中
-    fun copySelected() {
-        val selectedItems = classItems.filter { selectionState[it.shortName] == true }
 
+    /** 合并 import，跳过已有行 */
+    fun mergeImportsIntoCode(code: String, importLines: List<String>): String {
+        val existing = code.lines()
+            .map { it.trim() }
+            .filter { it.startsWith("import ") }
+            .toSet()
+        val toAdd = importLines.map { it.trim() }.filter { it.isNotEmpty() && it !in existing }
+        if (toAdd.isEmpty()) return code
+        val lines = code.lines().toMutableList()
+        var insertAt = 0
+        // 插在最后一个 import / require 之后
+        for (i in lines.indices) {
+            val tr = lines[i].trim()
+            if (tr.startsWith("import ") || tr.startsWith("require ") || tr.startsWith("--")) {
+                insertAt = i + 1
+            } else if (tr.isNotEmpty() && insertAt > 0) {
+                break
+            } else if (tr.isNotEmpty() && insertAt == 0) {
+                break
+            }
+        }
+        lines.addAll(insertAt, toAdd)
+        if (insertAt < lines.size && lines[insertAt + toAdd.size - 1].isNotEmpty()
+            && insertAt + toAdd.size < lines.size && lines[insertAt + toAdd.size].isNotEmpty()) {
+            // ensure blank line after imports block
+        }
+        return lines.joinToString("\n")
+    }
+
+    fun buildImportLines(selectedItems: List<ClassItem>, chosen: Map<String, String> = emptyMap()): List<String> {
+        return selectedItems.map { item ->
+            val full = chosen[item.shortName] ?: item.candidates.first()
+            "import \"$full\""
+        }
+    }
+
+    fun applyAutoComplete(chosen: Map<String, String> = emptyMap()) {
+        val selectedItems = classItems.filter { selectionState[it.shortName] == true }
         if (selectedItems.isEmpty()) {
             scope.launch { toast.showToast(context.getString(R.string.analyse_please_select_classes)) }
             return
         }
-
-        // 检查是否有歧义项（多个候选）
-        val ambiguousItems = selectedItems.filter { it.candidates.size > 1 }
-
+        val ambiguousItems = selectedItems.filter { it.candidates.size > 1 && it.shortName !in chosen }
         when {
             ambiguousItems.isEmpty() -> {
-                // 无歧义，直接复制
-                val imports = selectedItems.flatMap { it.candidates }
-                    .joinToString("\n") { "import \"$it\"" }
-                clipboardManager.setText(AnnotatedString(imports))
-                scope.launch { toast.showToast(context.getString(R.string.analyse_import_copied, imports.lines().size)) }
+                val lines = buildImportLines(selectedItems, chosen)
+                val merged = mergeImportsIntoCode(codeContent, lines)
+                if (merged == codeContent) {
+                    scope.launch { toast.showToast("所选 import 已存在，无需补全") }
+                } else {
+                    onApplyImports(merged)
+                    clipboardManager.setText(AnnotatedString(lines.joinToString("\n")))
+                    scope.launch { toast.showToast("已自动补全 ${lines.size} 条 import") }
+                    onBack()
+                }
             }
-
             ambiguousItems.size == 1 -> {
-                // 只有一个歧义项，弹出对话框让用户选择
                 val item = ambiguousItems.first()
                 ambiguousItem = item
                 showAmbiguousDialog = true
                 onAmbiguousChoice = { selectedFullName ->
                     if (selectedFullName != null) {
-                        // 将选中的完整类名与其他无歧义项合并
-                        val otherImports = selectedItems
-                            .filter { it.shortName != item.shortName }
-                            .flatMap { it.candidates }
-                            .joinToString("\n") { "import \"$it\"" }
-                        val selectedImport = "import \"$selectedFullName\""
-                        val finalImports = if (otherImports.isNotEmpty()) {
-                            "$selectedImport\n$otherImports"
-                        } else {
-                            selectedImport
-                        }
-                        clipboardManager.setText(AnnotatedString(finalImports))
-                        scope.launch { toast.showToast(context.getString(R.string.analyse_import_copied, finalImports.lines().size)) }
+                        val map = chosen + (item.shortName to selectedFullName)
+                        applyAutoComplete(map)
                     }
                     showAmbiguousDialog = false
                     ambiguousItem = null
                 }
             }
-
             else -> {
-                // 多个歧义项，简化处理：提示用户逐一选择
                 scope.launch { toast.showToast(context.getString(R.string.analyse_multiple_ambiguous)) }
             }
         }
+    }
+
+    // 仍支持仅复制
+    fun copySelected() {
+        val selectedItems = classItems.filter { selectionState[it.shortName] == true }
+        if (selectedItems.isEmpty()) {
+            scope.launch { toast.showToast(context.getString(R.string.analyse_please_select_classes)) }
+            return
+        }
+        val ambiguous = selectedItems.filter { it.candidates.size > 1 }
+        if (ambiguous.isNotEmpty()) {
+            scope.launch { toast.showToast("请先用「自动补全」处理有多个候选的类") }
+            return
+        }
+        val lines = buildImportLines(selectedItems)
+        clipboardManager.setText(AnnotatedString(lines.joinToString("\n")))
+        scope.launch { toast.showToast(context.getString(R.string.analyse_import_copied, lines.size)) }
     }
 
     BackHandler {
@@ -292,6 +334,9 @@ fun AnalyseScreen(
                     }
                     IconButton(onClick = { copySelected() }) {
                         Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.analyse_copy_selected))
+                    }
+                    IconButton(onClick = { applyAutoComplete() }) {
+                        Icon(Icons.Filled.AutoFixHigh, contentDescription = "自动补全")
                     }
                 },
                 scrollBehavior = scrollBehavior,

@@ -638,7 +638,13 @@ fun CodeEditScreen(
                         codeContent = overlay.codeContent,
                         projectPath = overlay.projectPath,
                         onBack = { currentOverlay = OverlayScreen.NONE },
-                        toast = toast
+                        toast = toast,
+                        onApplyImports = { merged ->
+                            viewModel.replaceCurrent(merged)
+                            scope.launch {
+                                viewModel.saveAllModifiedFiles(toast)
+                            }
+                        }
                     )
 
                     is OverlayScreen.JAVA_API -> JavaApiScreen(
