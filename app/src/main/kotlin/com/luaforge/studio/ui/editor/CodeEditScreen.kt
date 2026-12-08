@@ -310,22 +310,16 @@ fun CodeEditScreen(
             viewModel.saveAllFilesSilently()
             isBuilding = true
             showBuildLogDialog = true
-            buildLogText = "【1/6】正在准备构建环境…
-"
-            buildLogText += "【2/6】读取项目配置 settings.json
-"
+            buildLogText = "【1/6】正在准备构建环境…\n"
+            buildLogText += "【2/6】读取项目配置 settings.json\n"
             val result = try {
-                buildLogText += "【3/6】提取核心 APK 与签名证书
-"
-                buildLogText += "【4/6】打包工程资源与 Lua 脚本
-"
-                buildLogText += "【5/6】对齐并对 APK 进行签名（可能需要数十秒）…
-"
+                buildLogText += "【3/6】提取核心 APK 与签名证书\n"
+                buildLogText += "【4/6】打包工程资源与 Lua 脚本\n"
+                buildLogText += "【5/6】对齐并对 APK 进行签名（可能需要数十秒）…\n"
                 this.async<String>(Dispatchers.IO) { buildProject(context, projectPath) }.await()
             } catch (e: Exception) {
                 LogCatcher.e("CodeEditScreen", "构建协程异常", e)
-                buildLogText += "【异常】${e.message}
-"
+                buildLogText += "【异常】${e.message}\n"
                 "error: ${context.getString(R.string.code_editor_build_exception, e.message)}"
             }
             if (result.startsWith("error:")) {
@@ -334,19 +328,15 @@ fun CodeEditScreen(
                     "签名" in err -> "APK 签名失败。已重新内置调试证书，请更新应用后重试。原因：$err"
                     else -> err
                 }
-                buildLogText += "【失败】$friendly
-"
+                buildLogText += "【失败】$friendly\n"
                 toast.showToast(context.getString(R.string.code_editor_build_failed, friendly))
             } else {
-                buildLogText += "【6/6】构建成功
-输出文件：$result
-"
+                buildLogText += "【6/6】构建成功\n输出文件：$result\n"
                 apkFilePath = result
                 showInstallDialog = true
             }
             isBuilding = false
-            buildLogText += "—— 构建流程结束 ——
-"
+            buildLogText += "—— 构建流程结束 ——\n"
         }
     }
 
