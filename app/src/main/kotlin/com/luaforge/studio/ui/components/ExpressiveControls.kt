@@ -169,3 +169,61 @@ fun ExpressiveCheckbox(
         AnimatedCheckCross(checked = checked)
     }
 }
+
+/**
+ * Animated check / cross for selection controls (Material 3 Expressive feel)
+ */
+@Composable
+fun AnimatedSelectionMark(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
+    unselectedColor: Color = MaterialTheme.colorScheme.outline
+) {
+    val progress = remember { Animatable(if (selected) 1f else 0f) }
+    LaunchedEffect(selected) {
+        progress.animateTo(
+            if (selected) 1f else 0f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        )
+    }
+    Canvas(modifier = modifier.size(size).clickable(enabled = false, onClick = {})) {
+        val stroke = (size.toPx() * 0.12f).coerceAtLeast(2.5f)
+        val p = progress.value
+        // circle
+        drawCircle(
+            color = if (p > 0.5f) selectedColor else unselectedColor,
+            style = Stroke(width = stroke),
+            radius = size.toPx() / 2 - stroke
+        )
+        if (p > 0.05f) {
+            // check path grows
+            val s = size.toPx()
+            val start = Offset(s * 0.28f, s * 0.52f)
+            val mid = Offset(s * 0.42f, s * 0.68f)
+            val end = Offset(s * 0.72f, s * 0.32f)
+            val phase = ((p - 0.05f) / 0.95f).coerceIn(0f, 1f)
+            if (phase < 0.45f) {
+                val t = phase / 0.45f
+                drawLine(
+                    color = selectedColor,
+                    start = start,
+                    end = Offset(start.x + (mid.x - start.x) * t, start.y + (mid.y - start.y) * t),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
+                )
+            } else {
+                drawLine(selectedColor, start, mid, strokeWidth = stroke, cap = StrokeCap.Round)
+                val t = (phase - 0.45f) / 0.55f
+                drawLine(
+                    color = selectedColor,
+                    start = mid,
+                    end = Offset(mid.x + (end.x - mid.x) * t, mid.y + (end.y - mid.y) * t),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+    }
+}
