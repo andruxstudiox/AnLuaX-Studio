@@ -57,15 +57,29 @@ pcall(function()
   EdgeToEdge.enable(activity)
 end)
 
-activity
-.setContentView(loadlayout("layouthelper"))
-.setSupportActionBar(toolbar)
-.getSupportActionBar()
-.setDisplayHomeAsUpEnabled(true)
-.getSupportActionBar()
-.setSubtitle("可视化编辑 · Expressive")
+activity.setContentView(loadlayout("layouthelper"))
 
-activity.decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+pcall(function()
+  activity.setSupportActionBar(toolbar)
+end)
+
+pcall(function()
+  toolbar.setTitle("布局助手")
+  toolbar.setSubtitle("Material 3 Expressive")
+end)
+
+pcall(function()
+  local ab = activity.getSupportActionBar()
+  if ab ~= nil then
+    ab.setDisplayHomeAsUpEnabled(true)
+    ab.setDisplayShowHomeEnabled(true)
+  end
+end)
+
+pcall(function()
+  activity.decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR)
+end)
+
 
 try
   root.addView(loadlayout2(layout_main, {}))
@@ -334,6 +348,16 @@ local function confirmExit()
   .setNeutralButton("继续编辑", nil)
   .show()
 end
+
+
+-- 导航返回也走确认保存
+pcall(function()
+  toolbar.setNavigationOnClickListener(luajava.createProxy("android.view.View$OnClickListener", {
+    onClick = function(v)
+      confirmExit()
+    end
+  }))
+end)
 
 function onCreateOptionsMenu(menu)
   menu.add("保存")
