@@ -351,12 +351,6 @@ fun AnalyseScreen(
                     IconButton(onClick = { copySelected() }) {
                         Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.analyse_copy_selected))
                     }
-                    IconButton(onClick = { applyAutoComplete() }) {
-                        Icon(Icons.Filled.AutoFixHigh, contentDescription = "一键补全")
-                    }
-                    TextButton(onClick = { applyAutoComplete() }) {
-                        Text("一键补全")
-                    }
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
