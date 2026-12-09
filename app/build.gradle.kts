@@ -26,7 +26,7 @@ android {
         buildConfigField("String", "COPYRIGHT_YEAR", "\"${getCurrentYear()}\"")
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a") // 仅 arm64，显著减小体积与内存
         }
 
         externalNativeBuild {

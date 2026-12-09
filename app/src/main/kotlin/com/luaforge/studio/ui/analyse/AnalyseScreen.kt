@@ -153,6 +153,17 @@ fun AnalyseScreen(
                 classItems.clear()
                 classItems.addAll(items)
                 selectionState.clear()
+                // 自动勾选：代码里还没有对应 import 的项
+                val existingImports = codeContent.lines()
+                    .map { it.trim() }
+                    .filter { it.startsWith("import ") }
+                    .toSet()
+                items.forEach { item ->
+                    val already = item.candidates.any { full ->
+                        "import \"$full\"" in existingImports || "import '$full'" in existingImports
+                    }
+                    selectionState[item.shortName] = !already
+                }
             } catch (e: Exception) {
                 LogCatcher.e("AnalyseScreen", "分析失败", e)
                 scope.launch { toast.showToast(context.getString(R.string.analyse_analysis_failed, e.message)) }
@@ -222,7 +233,12 @@ fun AnalyseScreen(
     }
 
     fun applyAutoComplete(chosen: Map<String, String> = emptyMap()) {
-        val selectedItems = classItems.filter { selectionState[it.shortName] == true }
+        var selectedItems = classItems.filter { selectionState[it.shortName] == true }
+        if (selectedItems.isEmpty() && classItems.isNotEmpty()) {
+            // 未选择时默认补全全部检测项
+            classItems.forEach { selectionState[it.shortName] = true }
+            selectedItems = classItems.toList()
+        }
         if (selectedItems.isEmpty()) {
             scope.launch { toast.showToast(context.getString(R.string.analyse_please_select_classes)) }
             return
@@ -336,7 +352,10 @@ fun AnalyseScreen(
                         Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.analyse_copy_selected))
                     }
                     IconButton(onClick = { applyAutoComplete() }) {
-                        Icon(Icons.Filled.AutoFixHigh, contentDescription = "自动补全")
+                        Icon(Icons.Filled.AutoFixHigh, contentDescription = "一键补全")
+                    }
+                    TextButton(onClick = { applyAutoComplete() }) {
+                        Text("一键补全")
                     }
                 },
                 scrollBehavior = scrollBehavior,
