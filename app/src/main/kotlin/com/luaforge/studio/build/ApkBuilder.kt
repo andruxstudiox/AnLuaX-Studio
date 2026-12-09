@@ -1684,12 +1684,14 @@ class ApkBuilder {
                     return androidJar.absolutePath
                 }
 
-                context.assets.open("android.jar").use { input ->
-                    FileOutputStream(androidJar).use { output ->
-                        input.copyTo(output)
+                context.assets.open("android.jar.gz").use { raw ->
+                    java.util.zip.GZIPInputStream(raw).use { input ->
+                        FileOutputStream(androidJar).use { output ->
+                            input.copyTo(output)
+                        }
                     }
                 }
-                LogCatcher.i("ApkBuilder", "android.jar 已提取到: ${androidJar.absolutePath}")
+                LogCatcher.i("ApkBuilder", "android.jar 已解压到: ${androidJar.absolutePath}")
                 return androidJar.absolutePath
             } catch (e: Exception) {
                 LogCatcher.e("ApkBuilder", "提取 android.jar 失败", e)

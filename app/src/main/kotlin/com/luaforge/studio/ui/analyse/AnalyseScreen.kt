@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -264,7 +263,7 @@ fun AnalyseScreen(
                 onAmbiguousChoice = { selectedFullName ->
                     if (selectedFullName != null) {
                         val map = chosen + (item.shortName to selectedFullName)
-                        applyAutoComplete(map)
+                        /* auto complete removed */
                     }
                     showAmbiguousDialog = false
                     ambiguousItem = null
