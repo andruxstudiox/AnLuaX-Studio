@@ -89,9 +89,7 @@ fun AnalyseScreen(
     codeContent: String,
     projectPath: String? = null,
     onBack: () -> Unit,
-    toast: NonBlockingToastState,
-    /** 将生成的 import 行自动写入当前编辑器 */
-    onApplyImports: (String) -> Unit = {}
+    toast: NonBlockingToastState
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -231,51 +229,8 @@ fun AnalyseScreen(
         }
     }
 
-    fun applyAutoComplete(chosen: Map<String, String> = emptyMap()) {
-        var selectedItems = classItems.filter { selectionState[it.shortName] == true }
-        if (selectedItems.isEmpty() && classItems.isNotEmpty()) {
-            // 未选择时默认补全全部检测项
-            classItems.forEach { selectionState[it.shortName] = true }
-            selectedItems = classItems.toList()
-        }
-        if (selectedItems.isEmpty()) {
-            scope.launch { toast.showToast(context.getString(R.string.analyse_please_select_classes)) }
-            return
-        }
-        val ambiguousItems = selectedItems.filter { it.candidates.size > 1 && it.shortName !in chosen }
-        when {
-            ambiguousItems.isEmpty() -> {
-                val lines = buildImportLines(selectedItems, chosen)
-                val merged = mergeImportsIntoCode(codeContent, lines)
-                if (merged == codeContent) {
-                    scope.launch { toast.showToast("所选 import 已存在，无需补全") }
-                } else {
-                    onApplyImports(merged)
-                    clipboardManager.setText(AnnotatedString(lines.joinToString("\n")))
-                    scope.launch { toast.showToast("已自动补全 ${lines.size} 条 import") }
-                    onBack()
-                }
-            }
-            ambiguousItems.size == 1 -> {
-                val item = ambiguousItems.first()
-                ambiguousItem = item
-                showAmbiguousDialog = true
-                onAmbiguousChoice = { selectedFullName ->
-                    if (selectedFullName != null) {
-                        val map = chosen + (item.shortName to selectedFullName)
-                        /* auto complete removed */
-                    }
-                    showAmbiguousDialog = false
-                    ambiguousItem = null
-                }
-            }
-            else -> {
-                scope.launch { toast.showToast(context.getString(R.string.analyse_multiple_ambiguous)) }
-            }
-        }
-    }
+    // 一键补全已移除，仅保留复制
 
-    // 仍支持仅复制
     fun copySelected() {
         val selectedItems = classItems.filter { selectionState[it.shortName] == true }
         if (selectedItems.isEmpty()) {

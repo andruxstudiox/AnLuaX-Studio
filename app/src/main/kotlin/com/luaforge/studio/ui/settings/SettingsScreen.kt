@@ -288,7 +288,7 @@ fun SettingsScreen(
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        containerColor = MaterialTheme.colorScheme.surface
     ) { paddingValues ->
         var searchQuery by remember { mutableStateOf("") }
         LazyColumn(
@@ -1670,19 +1670,10 @@ fun SettingsCardGroup(
     var expanded by remember { mutableStateOf(initiallyExpanded) }
 
     // 系统设置风格：扁平分组，圆角图标
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    // 仿 Android 系统设置：无卡片、列表行
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1739,14 +1730,13 @@ fun SettingsCardGroup(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(horizontal = 8.dp)
+                        .padding(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     content()
                 }
             }
-        }
     }
 }
 
