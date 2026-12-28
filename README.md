@@ -2,6 +2,8 @@
 
 **License: Proprietary (closed source)** — see [LICENSE](./LICENSE).
 
+Contact: 511651251@qq.com
+
 - Source code is **not** open-sourced under MIT/Apache or any OSI license.
 - Official **Release APKs** may be downloaded from [Releases](https://github.com/andruxstudiox/AnLuaX-Studio/releases).
 
