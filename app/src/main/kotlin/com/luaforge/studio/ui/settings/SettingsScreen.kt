@@ -1,3 +1,4 @@
+import com.luaforge.studio.ui.components.expressivePressScale
 package com.luaforge.studio.ui.settings
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight

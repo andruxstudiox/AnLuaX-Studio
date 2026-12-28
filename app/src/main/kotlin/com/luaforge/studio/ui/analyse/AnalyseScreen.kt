@@ -1,3 +1,4 @@
+import com.luaforge.studio.ui.components.expressivePressScale
 package com.luaforge.studio.ui.analyse
 
 import androidx.activity.compose.BackHandler
@@ -380,7 +381,7 @@ fun AnalyseScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { selectedFullName = fullName }
+                                .expressivePressScale(pressedScale = 1.03f).clickable { selectedFullName = fullName }
                                 .padding(vertical = 4.dp)
                         ) {
                             RadioButton(

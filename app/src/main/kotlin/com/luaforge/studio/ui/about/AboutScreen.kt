@@ -1,3 +1,6 @@
+import com.luaforge.studio.ui.components.expressivePressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 package com.luaforge.studio.ui.about
 
 import android.content.Context
@@ -446,7 +449,7 @@ fun LicenseListItem(license: LibraryLicense, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .expressivePressScale(pressedScale = 1.04f).clickable(onClick = onClick)
             .padding(vertical = 14.dp, horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

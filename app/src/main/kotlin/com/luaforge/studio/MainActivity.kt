@@ -73,6 +73,9 @@ import com.luaforge.studio.ui.project.NewProjectScreen
 import com.luaforge.studio.ui.settings.DarkMode
 import com.luaforge.studio.ui.settings.SettingsManager
 import com.luaforge.studio.ui.settings.SettingsScreen
+import com.luaforge.studio.ui.components.expressivePressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import com.luaforge.studio.ui.settings.SortOrder
 import com.luaforge.studio.ui.settings.ToastPosition
 import com.luaforge.studio.ui.theme.AppThemeWithObserver
@@ -918,6 +921,8 @@ fun MainScreen(
                 when (currentContentType) {
                     MainContentType.PROJECTS -> {
                         ExtendedFloatingActionButton(
+                            modifier = Modifier.expressivePressScale(pressedScale = 1.08f),
+
                                     shape = RoundedCornerShape(50),
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1342,9 +1347,10 @@ fun ProjectCard(
         }
     }
 
-    // AnLuaX deep geometric project card
+    // AnLuaX deep geometric project card — Expressive press expand
+    val cardInteraction = remember { MutableInteractionSource() }
     Card(
-        modifier = modifier,
+        modifier = modifier.expressivePressScale(pressedScale = 1.03f, interactionSource = cardInteraction),
         shape = RoundedCornerShape(32.dp),
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainerLow
