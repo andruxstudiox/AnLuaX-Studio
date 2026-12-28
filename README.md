@@ -1,3 +1,12 @@
+# AnLuaX Studio
+
+**License: Proprietary (closed source)** — see [LICENSE](./LICENSE).
+
+- Source code is **not** open-sourced under MIT/Apache or any OSI license.
+- Official **Release APKs** may be downloaded from [Releases](https://github.com/andruxstudiox/AnLuaX-Studio/releases).
+
+---
+
 # 更新日志
 
 ## 1.6.0
