@@ -183,8 +183,12 @@ fun AnalyseScreen(
 
 
     // 一键补全已删除，仅复制 import 文本
-
-
+    fun buildImportLines(selectedItems: List<ClassItem>, chosen: Map<String, String> = emptyMap()): List<String> {
+        return selectedItems.map { item ->
+            val full = chosen[item.shortName] ?: item.candidates.first()
+            "import \"$full\""
+        }
+    }
 
     fun copySelected() {
         val selectedItems = classItems.filter { selectionState[it.shortName] == true }
