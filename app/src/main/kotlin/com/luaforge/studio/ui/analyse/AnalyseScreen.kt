@@ -150,17 +150,6 @@ fun AnalyseScreen(
                 classItems.clear()
                 classItems.addAll(items)
                 selectionState.clear()
-                // 自动勾选：代码里还没有对应 import 的项
-                val existingImports = codeContent.lines()
-                    .map { it.trim() }
-                    .filter { it.startsWith("import ") }
-                    .toSet()
-                items.forEach { item ->
-                    val already = item.candidates.any { full ->
-                        "import \"$full\"" in existingImports || "import '$full'" in existingImports
-                    }
-                    selectionState[item.shortName] = !already
-                }
             } catch (e: Exception) {
                 LogCatcher.e("AnalyseScreen", "分析失败", e)
                 scope.launch { toast.showToast(context.getString(R.string.analyse_analysis_failed, e.message)) }
@@ -193,43 +182,9 @@ fun AnalyseScreen(
     }
 
 
-    /** 合并 import，跳过已有行 */
-    fun mergeImportsIntoCode(code: String, importLines: List<String>): String {
-        val existing = code.lines()
-            .map { it.trim() }
-            .filter { it.startsWith("import ") }
-            .toSet()
-        val toAdd = importLines.map { it.trim() }.filter { it.isNotEmpty() && it !in existing }
-        if (toAdd.isEmpty()) return code
-        val lines = code.lines().toMutableList()
-        var insertAt = 0
-        // 插在最后一个 import / require 之后
-        for (i in lines.indices) {
-            val tr = lines[i].trim()
-            if (tr.startsWith("import ") || tr.startsWith("require ") || tr.startsWith("--")) {
-                insertAt = i + 1
-            } else if (tr.isNotEmpty() && insertAt > 0) {
-                break
-            } else if (tr.isNotEmpty() && insertAt == 0) {
-                break
-            }
-        }
-        lines.addAll(insertAt, toAdd)
-        if (insertAt < lines.size && lines[insertAt + toAdd.size - 1].isNotEmpty()
-            && insertAt + toAdd.size < lines.size && lines[insertAt + toAdd.size].isNotEmpty()) {
-            // ensure blank line after imports block
-        }
-        return lines.joinToString("\n")
-    }
+    // 一键补全已删除，仅复制 import 文本
 
-    fun buildImportLines(selectedItems: List<ClassItem>, chosen: Map<String, String> = emptyMap()): List<String> {
-        return selectedItems.map { item ->
-            val full = chosen[item.shortName] ?: item.candidates.first()
-            "import \"$full\""
-        }
-    }
 
-    // 一键补全已移除，仅保留复制
 
     fun copySelected() {
         val selectedItems = classItems.filter { selectionState[it.shortName] == true }
@@ -239,7 +194,7 @@ fun AnalyseScreen(
         }
         val ambiguous = selectedItems.filter { it.candidates.size > 1 }
         if (ambiguous.isNotEmpty()) {
-            scope.launch { toast.showToast("请先用「自动补全」处理有多个候选的类") }
+            scope.launch { toast.showToast("存在多个候选类，请只选择无歧义项后复制") }
             return
         }
         val lines = buildImportLines(selectedItems)

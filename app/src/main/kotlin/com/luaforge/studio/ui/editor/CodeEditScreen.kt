@@ -638,8 +638,7 @@ fun CodeEditScreen(
                         codeContent = overlay.codeContent,
                         projectPath = overlay.projectPath,
                         onBack = { currentOverlay = OverlayScreen.NONE },
-                        toast = toast,
-                        }
+                        toast = toast
                     )
 
                     is OverlayScreen.JAVA_API -> JavaApiScreen(
