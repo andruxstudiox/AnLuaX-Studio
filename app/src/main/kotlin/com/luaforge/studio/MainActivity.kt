@@ -65,6 +65,7 @@ import com.luaforge.studio.ui.components.SelectionMode
 import com.luaforge.studio.ui.components.Toast
 import com.luaforge.studio.ui.editor.CodeEditScreen
 import com.luaforge.studio.ui.project.NewProjectScreen
+import com.luaforge.studio.ui.project.LuaVersion
 import com.luaforge.studio.ui.settings.DarkMode
 import com.luaforge.studio.ui.settings.SettingsManager
 import com.luaforge.studio.ui.settings.SettingsScreen
@@ -297,6 +298,7 @@ fun MainScreen(
     var selectedImportFile by remember { mutableStateOf<File?>(null) }
     var importSettingsData by remember { mutableStateOf<Map<String, Any?>?>(null) }
     var showImportConfirmDialog by remember { mutableStateOf(false) }
+    var importLuaVersion by remember { mutableStateOf(LuaVersion.LUA_54) }
     var showConflictDialog by remember { mutableStateOf(false) }
     var conflictLabel by remember { mutableStateOf("") }
     var conflictPath by remember { mutableStateOf("") }
@@ -545,6 +547,7 @@ fun MainScreen(
                     val settings = JsonUtil.parseObject(content)
                     withContext(Dispatchers.Main) {
                         importSettingsData = settings
+                        importLuaVersion = LuaVersion.LUA_54
                         showImportConfirmDialog = true
                     }
                 }
@@ -561,12 +564,26 @@ fun MainScreen(
         zipFile: File,
         targetDir: File,
         toast: NonBlockingToastState,
+        luaVersion: String = "5.4",
         onComplete: () -> Unit
     ) {
         withContext(Dispatchers.IO) {
             try {
                 targetDir.mkdirs()
                 FileUtil.extractZip(zipFile, targetDir)
+                // 写入所选 Lua 版本，避免导入后语言不对
+                try {
+                    val settingsFile = File(targetDir, "settings.json")
+                    if (settingsFile.exists()) {
+                        val map = JsonUtil.parseObject(settingsFile.readText()).toMutableMap()
+                        map["lua_version"] = luaVersion
+                        settingsFile.writeText(JsonUtil.toFormattedString(map))
+                    } else {
+                        settingsFile.writeText(JsonUtil.toFormattedString(mapOf("lua_version" to luaVersion)))
+                    }
+                } catch (e: Exception) {
+                    LogCatcher.e("Import", "写入 lua_version 失败", e)
+                }
                 withContext(Dispatchers.Main) {
                     toast.showToast(context.getString(R.string.import_success))
                     onComplete()
@@ -1191,11 +1208,23 @@ fun MainScreen(
                 val packageName = settings["package"] as? String ?: unknown
                 val versionName = settings["versionName"] as? String ?: unknown
                 val filePath = selectedImportFile?.absolutePath ?: unknown
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.project_name_label, label))
                     Text(stringResource(R.string.import_source_package_name, packageName))
                     Text(stringResource(R.string.version_label, versionName))
                     Text(stringResource(R.string.import_source_file_path, filePath))
+                    Spacer(Modifier = Modifier.height(4.dp))
+                    Text("项目语言 / Lua Version", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LuaVersion.values().forEach { v ->
+                            FilterChip(
+                                selected = importLuaVersion == v,
+                                onClick = { importLuaVersion = v },
+                                label = { Text(v.label) },
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -1214,7 +1243,7 @@ fun MainScreen(
                         showConflictDialog = true
                     } else {
                         scope.launch {
-                            performImport(selectedImportFile!!, targetDir, toast) {
+                            performImport(selectedImportFile!!, targetDir, toast, importLuaVersion.value) {
                                 scope.launch {
                                     ProjectUtil.loadProjectsFromDirectory(
                                         projectsPath,
@@ -1247,7 +1276,7 @@ fun MainScreen(
                         val targetDir = File(projectsPath, conflictLabel)
                         scope.launch {
                             targetDir.deleteRecursively()
-                            performImport(selectedImportFile!!, targetDir, toast) {
+                            performImport(selectedImportFile!!, targetDir, toast, importLuaVersion.value) {
                                 scope.launch {
                                     ProjectUtil.loadProjectsFromDirectory(
                                         projectsPath,
@@ -1267,7 +1296,7 @@ fun MainScreen(
                             cloneDir = File(projectsPath, "${conflictLabel}_clone$counter")
                         }
                         scope.launch {
-                            performImport(selectedImportFile!!, cloneDir, toast) {
+                            performImport(selectedImportFile!!, cloneDir, toast, importLuaVersion.value) {
                                 scope.launch {
                                     ProjectUtil.loadProjectsFromDirectory(
                                         projectsPath,

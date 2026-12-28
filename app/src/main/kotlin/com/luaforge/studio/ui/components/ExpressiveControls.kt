@@ -12,24 +12,17 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,49 +41,56 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Pixel / Material 3 Expressive 弹簧：按下扩张后回弹 */
+/** Flutter-like elastic / Material Expressive spring */
 val ExpressiveSpring = spring<Float>(
-    dampingRatio = Spring.DampingRatioMediumBouncy,
-    stiffness = Spring.StiffnessMediumLow
+    dampingRatio = 0.55f,
+    stiffness = 380f
 )
 
 val ExpressiveShape = RoundedCornerShape(28.dp)
 val ExpressivePill = RoundedCornerShape(50)
 
+/**
+ * 按下：横向略压扁 + 纵向拉伸（类似 Flutter AnimatedScale / elastic）
+ * 松手：弹簧回弹
+ */
 @Composable
 fun Modifier.expressivePressScale(
     enabled: Boolean = true,
-    pressedScale: Float = 1.06f,
+    pressedScale: Float = 1.05f,
+    stretchY: Float = 1.08f,
+    compressX: Float = 0.96f,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled) pressedScale else 1f,
+    val sx by animateFloatAsState(
+        targetValue = if (pressed && enabled) compressX * pressedScale else 1f,
         animationSpec = ExpressiveSpring,
-        label = "expressive_press_scale"
+        label = "sx"
+    )
+    val sy by animateFloatAsState(
+        targetValue = if (pressed && enabled) stretchY else 1f,
+        animationSpec = ExpressiveSpring,
+        label = "sy"
     )
     return this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+        scaleX = sx
+        scaleY = sy
     }
 }
 
-/**
- * 可点区域：按下扩张（Lawnchair / Pixel Expressive 常见手感）
- */
 @Composable
 fun ExpressiveClickable(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    pressedScale: Float = 1.04f,
     shape: Shape = ExpressiveShape,
     content: @Composable () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .expressivePressScale(enabled, pressedScale, interaction)
+            .expressivePressScale(enabled = enabled, interactionSource = interaction)
             .clip(shape)
             .clickable(
                 enabled = enabled,
@@ -99,9 +99,7 @@ fun ExpressiveClickable(
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
@@ -114,12 +112,16 @@ fun ExpressiveIconButton(
     val interaction = remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
-        modifier = modifier.expressivePressScale(enabled, 1.12f, interaction),
+        modifier = modifier.expressivePressScale(
+            enabled = enabled,
+            pressedScale = 1.1f,
+            stretchY = 1.12f,
+            compressX = 0.94f,
+            interactionSource = interaction
+        ),
         enabled = enabled,
         interactionSource = interaction
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
@@ -132,14 +134,12 @@ fun ExpressiveFilledButton(
     val interaction = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.expressivePressScale(enabled, 1.05f, interaction),
+        modifier = modifier.expressivePressScale(enabled = enabled, interactionSource = interaction),
         enabled = enabled,
         shape = ExpressivePill,
         interactionSource = interaction,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
@@ -152,14 +152,12 @@ fun ExpressiveTonalButton(
     val interaction = remember { MutableInteractionSource() }
     FilledTonalButton(
         onClick = onClick,
-        modifier = modifier.expressivePressScale(enabled, 1.05f, interaction),
+        modifier = modifier.expressivePressScale(enabled = enabled, interactionSource = interaction),
         enabled = enabled,
         shape = ExpressivePill,
         interactionSource = interaction,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-    ) {
-        content()
-    }
+    ) { content() }
 }
 
 @Composable
@@ -171,42 +169,20 @@ fun ContainedLoadingIndicator(
 ) {
     val infinite = rememberInfiniteTransition(label = "contained_loader")
     val rotation by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart),
         label = "rot"
     )
     val sweep by infinite.animateFloat(
-        initialValue = 40f,
-        targetValue = 280f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
+        initialValue = 48f, targetValue = 280f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "sweep"
     )
     Canvas(modifier = modifier.size(size)) {
         val stroke = Stroke(width = size.toPx() * 0.12f, cap = StrokeCap.Round)
-        drawArc(
-            color = trackColor,
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            style = stroke,
-            size = Size(size.toPx(), size.toPx())
-        )
+        drawArc(color = trackColor, startAngle = 0f, sweepAngle = 360f, useCenter = false, style = stroke)
         rotate(rotation) {
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = sweep,
-                useCenter = false,
-                style = stroke,
-                size = Size(size.toPx(), size.toPx())
-            )
+            drawArc(color = color, startAngle = -90f, sweepAngle = sweep, useCenter = false, style = stroke)
         }
     }
 }
@@ -220,49 +196,20 @@ fun CheckMorphIcon(
 ) {
     val progress = remember { Animatable(if (checked) 1f else 0f) }
     LaunchedEffect(checked) {
-        progress.animateTo(
-            if (checked) 1f else 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium
-            )
-        )
+        progress.animateTo(if (checked) 1f else 0f, animationSpec = ExpressiveSpring)
     }
     Canvas(modifier = modifier.size(size)) {
         val p = progress.value
-        val stroke = Stroke(width = size.toPx() * 0.12f, cap = StrokeCap.Round)
+        val w = size.toPx() * 0.12f
         if (p < 0.5f) {
             val t = p * 2f
-            drawLine(
-                color = color.copy(alpha = 1f - t),
-                start = Offset(size.toPx() * 0.25f, size.toPx() * 0.25f),
-                end = Offset(size.toPx() * 0.75f, size.toPx() * 0.75f),
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = color.copy(alpha = 1f - t),
-                start = Offset(size.toPx() * 0.75f, size.toPx() * 0.25f),
-                end = Offset(size.toPx() * 0.25f, size.toPx() * 0.75f),
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round
-            )
+            val a = 1f - t
+            drawLine(color.copy(alpha = a), Offset(size.toPx() * 0.25f, size.toPx() * 0.25f), Offset(size.toPx() * 0.75f, size.toPx() * 0.75f), w, StrokeCap.Round)
+            drawLine(color.copy(alpha = a), Offset(size.toPx() * 0.75f, size.toPx() * 0.25f), Offset(size.toPx() * 0.25f, size.toPx() * 0.75f), w, StrokeCap.Round)
         } else {
             val t = (p - 0.5f) * 2f
-            drawLine(
-                color = color,
-                start = Offset(size.toPx() * 0.2f, size.toPx() * 0.5f),
-                end = Offset(size.toPx() * (0.2f + 0.2f * t), size.toPx() * (0.5f + 0.2f * t)),
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = color,
-                start = Offset(size.toPx() * (0.4f), size.toPx() * 0.7f),
-                end = Offset(size.toPx() * (0.4f + 0.4f * t), size.toPx() * (0.7f - 0.4f * t)),
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round
-            )
+            drawLine(color, Offset(size.toPx() * 0.2f, size.toPx() * 0.5f), Offset(size.toPx() * (0.2f + 0.2f * t), size.toPx() * (0.5f + 0.2f * t)), w, StrokeCap.Round)
+            drawLine(color, Offset(size.toPx() * 0.4f, size.toPx() * 0.7f), Offset(size.toPx() * (0.4f + 0.4f * t), size.toPx() * (0.7f - 0.4f * t)), w, StrokeCap.Round)
         }
     }
 }
