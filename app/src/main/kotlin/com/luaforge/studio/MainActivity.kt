@@ -1,9 +1,3 @@
-@file:OptIn(
-    ExperimentalAnimationApi::class,
-    ExperimentalMaterial3Api::class,
-    ExperimentalFoundationApi::class
-)
-
 package com.luaforge.studio
 
 import android.annotation.SuppressLint
@@ -921,7 +915,6 @@ fun MainScreen(
                 when (currentContentType) {
                     MainContentType.PROJECTS -> {
                         ExtendedFloatingActionButton(
-                            modifier = Modifier.expressivePressScale(pressedScale = 1.08f),
 
                                     shape = RoundedCornerShape(50),
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -944,7 +937,7 @@ fun MainScreen(
                                 }
                             },
                             expanded = showExtendedFab,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                            modifier = Modifier.expressivePressScale(pressedScale = 1.08f).padding(bottom = 16.dp)
                         )
                     }
 

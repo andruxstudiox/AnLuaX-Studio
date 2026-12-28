@@ -1,5 +1,6 @@
-import com.luaforge.studio.ui.components.expressivePressScale
 package com.luaforge.studio.ui.settings
+
+import com.luaforge.studio.ui.components.expressivePressScale
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
@@ -8,7 +9,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.LargeTopAppBar
-
 import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
@@ -115,6 +115,8 @@ import com.luaforge.studio.utils.IconManager
 import com.luaforge.studio.utils.NonBlockingToastState
 import kotlinx.coroutines.launch
 import java.io.File
+
+
 
 @Composable
 fun ColorPreviewChip(
