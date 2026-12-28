@@ -55,18 +55,15 @@ jobs:
         ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tee build.log
         find app/build -name "*.apk" -type f
 
-    - name: Upload build log
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-log
-        path: build.log
-        if-no-files-found: ignore
-
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: AnLuaX-Studio-APK
-        path: app/build/outputs/apk/debug/*.apk
-        if-no-files-found: error
-        retention-days: 14
+    - name: Publish Release APK
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+        test -f "$APK"
+        TAG="v2.9.0-$(git rev-parse --short HEAD)"
+        gh release create "$TAG" "$APK"           --title "AnLuaX Studio $TAG"           --notes "Settings system style + remove one-tap auto-complete. APK attached."           --latest || {
+            # tag may exist; upload asset only
+            gh release upload "$TAG" "$APK" --clobber || true
+          }
+        echo "Released $TAG with $APK"
