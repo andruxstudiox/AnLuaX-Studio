@@ -757,8 +757,15 @@ fun MainScreen(
         )
 
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = if (currentContentType == MainContentType.PROJECTS)
+                Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            else
+                Modifier,
             topBar = {
+                // 设置/关于使用各自页面顶栏，避免双标题
+                if (currentContentType != MainContentType.PROJECTS) {
+                    // no outer top bar
+                } else
                 LargeTopAppBar(
                     colors = TopAppBarDefaults.largeTopAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,

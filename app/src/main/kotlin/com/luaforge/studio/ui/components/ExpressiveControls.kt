@@ -29,6 +29,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
 
 @Composable
 fun ContainedLoadingIndicator(
@@ -225,5 +229,26 @@ fun AnimatedSelectionMark(
                 )
             }
         }
+    }
+}
+
+
+/**
+ * Pixel / Expressive 风格：按下轻微放大再回弹
+ */
+@Composable
+fun Modifier.expressiveClickScale(
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    pressedScale: Float = 1.04f
+): Modifier {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "expressive_scale"
+    )
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
     }
 }
