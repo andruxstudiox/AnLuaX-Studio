@@ -1213,15 +1213,22 @@ fun MainScreen(
                     Text(stringResource(R.string.import_source_package_name, packageName))
                     Text(stringResource(R.string.version_label, versionName))
                     Text(stringResource(R.string.import_source_file_path, filePath))
-                    Spacer(Modifier = Modifier.height(4.dp))
-                    Text("项目语言 / Lua Version", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = "Project language / Lua Version",
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LuaVersion.values().forEach { v ->
-                            FilterChip(
-                                selected = importLuaVersion == v,
+                        for (v in LuaVersion.values()) {
+                            val selected = importLuaVersion == v
+                            AssistChip(
                                 onClick = { importLuaVersion = v },
                                 label = { Text(v.label) },
-                                shape = RoundedCornerShape(20.dp)
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = if (selected)
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    else
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                )
                             )
                         }
                     }
