@@ -1456,7 +1456,7 @@ fun SettingsListItem(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Box(Modifier = Modifier.size(22.dp)) { leadingIcon() }
+                leadingIcon()
             }
         }
         Column(modifier = Modifier.weight(1f)) {
