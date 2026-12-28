@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -61,9 +64,10 @@ jobs:
       run: |
         APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
         test -f "$APK"
-        TAG="v2.9.0-$(git rev-parse --short HEAD)"
-        gh release create "$TAG" "$APK"           --title "AnLuaX Studio $TAG"           --notes "Settings system style + remove one-tap auto-complete. APK attached."           --latest || {
-            # tag may exist; upload asset only
-            gh release upload "$TAG" "$APK" --clobber || true
-          }
+        TAG="v2.9.0"
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release upload "$TAG" "$APK" --clobber
+        else
+          gh release create "$TAG" "$APK"             --title "AnLuaX Studio $TAG"             --notes "Settings: Android system style (search, circular icons, collapsing title). Removed one-tap import auto-complete."             --latest
+        fi
         echo "Released $TAG with $APK"
