@@ -1,6 +1,5 @@
-package com.luaforge.studio
-
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.luaforge.studio
 
 import android.annotation.SuppressLint
 import android.content.Context
