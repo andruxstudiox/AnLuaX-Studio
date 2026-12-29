@@ -275,47 +275,41 @@ fun SettingsScreen(
                         file.extension.equals("otf", ignoreCase = true))
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
+    // 与项目页 / Google 账号一致：紧凑 TopAppBar（不使用 Large 大标题下沉）
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
+            TopAppBar(
                 windowInsets = WindowInsets.statusBars,
                 title = {
                     Text(
-                        text = "设置",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Normal
+                        text = stringResource(R.string.settings),
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-                    scrolledContainerColor = MaterialTheme.colorScheme.surface
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
     ) { paddingValues ->
         var searchQuery by remember { mutableStateOf("") }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
         ) {
             item {
                 // 系统风格搜索框
@@ -346,6 +340,9 @@ fun SettingsScreen(
                 SettingsCardGroup(
                     title = stringResource(R.string.settings_theme_appearance),
                     icon = Icons.Filled.Palette,
+                    subtitle = "主题色、深色模式、字体",
+                    iconContainerColor = Color(0xFFD3E3FD),
+                    iconContentColor = Color(0xFF041E49),
                     initiallyExpanded = appearanceExpanded,
                     onExpandedChange = { appearanceExpanded = it }
                 ) {
@@ -650,6 +647,9 @@ Column(
                 SettingsCardGroup(
                     title = stringResource(R.string.settings_app_icon),
                     icon = Icons.Filled.Apps,
+                    subtitle = "更换应用图标",
+                    iconContainerColor = Color(0xFFE8DEF8),
+                    iconContentColor = Color(0xFF21005D),
                     initiallyExpanded = appIconExpanded,
                     onExpandedChange = { appIconExpanded = it }
                 ) {
@@ -696,6 +696,9 @@ Column(
                 SettingsCardGroup(
                     title = stringResource(R.string.settings_editor_config),
                     icon = Icons.Filled.Edit,
+                    subtitle = "字体、行高、编辑器行为",
+                    iconContainerColor = Color(0xFFFFD8E4),
+                    iconContentColor = Color(0xFF31111D),
                     initiallyExpanded = editorConfigExpanded,
                     onExpandedChange = { editorConfigExpanded = it }
                 ) {
@@ -1012,6 +1015,9 @@ SettingsListItem(
                 SettingsCardGroup(
                     title = stringResource(R.string.settings_notification_toast),
                     icon = Icons.Filled.Info,
+                    subtitle = "提示位置与样式",
+                    iconContainerColor = Color(0xFFFFE0B2),
+                    iconContentColor = Color(0xFFE65100),
                     initiallyExpanded = toastSettingsExpanded,
                     onExpandedChange = { toastSettingsExpanded = it }
                 ) {
@@ -1077,6 +1083,9 @@ SettingsListItem(
                 SettingsCardGroup(
                     title = stringResource(R.string.settings_syntax_highlight),
                     icon = Icons.Filled.ColorLens,
+                    subtitle = "关键字、字符串等配色",
+                    iconContainerColor = Color(0xFFC8E6C9),
+                    iconContentColor = Color(0xFF1B5E20),
                     initiallyExpanded = syntaxHighlightExpanded,
                     onExpandedChange = { syntaxHighlightExpanded = it }
                 ) {
@@ -1689,65 +1698,77 @@ fun FontSizeSelector(
 fun SettingsCardGroup(
     title: String,
     icon: ImageVector,
+    subtitle: String? = null,
+    iconContainerColor: Color = Color.Unspecified,
+    iconContentColor: Color = Color.Unspecified,
     initiallyExpanded: Boolean = false,
     onExpandedChange: (Boolean) -> Unit,
     content: @Composable () -> Unit
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
+    val container = if (iconContainerColor == Color.Unspecified)
+        MaterialTheme.colorScheme.primaryContainer else iconContainerColor
+    val contentCol = if (iconContentColor == Color.Unspecified)
+        MaterialTheme.colorScheme.onPrimaryContainer else iconContentColor
 
-    // 系统设置风格：扁平分组，圆角图标
-    // 仿 Android 系统设置：无卡片、列表行
-    Column(
-        modifier = Modifier.fillMaxWidth()
+    // Google 账号设置风格：白底圆角卡片 + 彩色圆标 + 标题/副标题
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(
-                        onClick = {
-                            expanded = !expanded
-                            onExpandedChange(expanded)
-                        }
-                    )
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // 系统设置圆形图标底
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = title,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(22.dp)
-                        )
+                    .clickable {
+                        expanded = !expanded
+                        onExpandedChange(expanded)
                     }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(container),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = contentCol,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp)
+                ) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Normal,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2
+                        )
+                    }
                 }
-
                 Icon(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) stringResource(R.string.close) else stringResource(R.string.open_drawer),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(),
@@ -1756,15 +1777,15 @@ fun SettingsCardGroup(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                        .padding(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                        .padding(start = 8.dp, end = 8.dp, bottom = 12.dp)
                 ) {
                     content()
                 }
             }
+        }
     }
 }
+
 
 @Composable
 fun ThemeColorOption(
