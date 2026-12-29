@@ -64,7 +64,7 @@ jobs:
       run: |
         APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
         test -f "$APK"
-        TAG="v3.0.1"
+        TAG="v2.9.0-beta"
         if gh release view "$TAG" >/dev/null 2>&1; then
           gh release upload "$TAG" "$APK" --clobber
         else
