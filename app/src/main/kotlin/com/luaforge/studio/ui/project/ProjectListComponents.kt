@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+// Spacer avoided
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -119,7 +119,7 @@ fun ProjectExpressiveListItem(
                     )
                 }
             }
-            Spacer(Modifier = Modifier.width(16.dp))
+            Box(modifier = Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = project.name,
@@ -184,9 +184,9 @@ fun ProjectBottomBar(
                     }
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.weight(1f))
         } else {
-            Spacer(modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.weight(1f))
         }
         FloatingActionButton(
             onClick = onCreate,
