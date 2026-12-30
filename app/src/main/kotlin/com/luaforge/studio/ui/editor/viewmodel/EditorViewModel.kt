@@ -1,5 +1,7 @@
-import kotlinx.coroutines.sync.withLock
 package com.luaforge.studio.ui.editor.viewmodel
+
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 import android.graphics.Paint
 import android.content.Context
