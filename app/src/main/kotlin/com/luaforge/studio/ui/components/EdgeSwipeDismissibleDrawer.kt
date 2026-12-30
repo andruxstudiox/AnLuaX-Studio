@@ -4,36 +4,36 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
 
 /**
- * 支持边缘滑动的抽屉组件
- * 只在屏幕左侧边缘触发抽屉手势，避免与编辑器冲突
+ * 左侧边缘滑动打开的抽屉。
+ * 手势只挂在左侧窄条上，避免挡住编辑器/工具栏点击。
  */
 @Composable
 fun EdgeSwipeDismissibleDrawer(
-    drawerState: DrawerState,  // 这里应该是 DrawerState，不是 DrawState
+    drawerState: DrawerState,
     modifier: Modifier = Modifier,
-    edgeWidth: Float = 20f,
+    edgeWidth: Float = 24f,
     gesturesEnabled: Boolean = true,
     drawerContent: @Composable () -> Unit,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val edgeWidthPx = with(density) { edgeWidth.dp.toPx() }
+    val edgeWidthDp = edgeWidth.dp
 
     Box(
         modifier = modifier
@@ -43,64 +43,48 @@ fun EdgeSwipeDismissibleDrawer(
         DismissibleNavigationDrawer(
             drawerState = drawerState,
             modifier = Modifier.fillMaxSize(),
+            // 打开时允许手势关闭；关闭时用左侧边缘条打开，避免与编辑器横滑冲突
             gesturesEnabled = gesturesEnabled && drawerState.isOpen,
             drawerContent = drawerContent,
             content = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(drawerState, edgeWidthPx, gesturesEnabled) {
-                            if (!gesturesEnabled) return@pointerInput
+                Box(Modifier.fillMaxSize()) {
+                    content()
 
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val down = awaitFirstDown()
-                                    val downX = down.position.x
-
-                                    if (downX <= edgeWidthPx && drawerState.isClosed) {
-                                        down.consume()
-
-                                        var accumulatedX = 0f
-                                        var shouldOpen = false
-                                        var lastX = downX
-
-                                        while (down.pressed) {
-                                            val event = awaitPointerEvent()
-                                            val change = event.changes.firstOrNull()
-
-                                            if (change != null) {
-                                                val currentX = change.position.x
-                                                val deltaX = currentX - lastX
-                                                accumulatedX += deltaX
-                                                lastX = currentX
-
-                                                if (accumulatedX > 30f) {
-                                                    shouldOpen = true
+                    // 仅左侧边缘可滑开抽屉（不再全屏 pointerInput）
+                    if (gesturesEnabled && drawerState.isClosed) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .width(edgeWidthDp)
+                                .pointerInput(drawerState) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val down = awaitFirstDown(requireUnconsumed = false)
+                                            var total = 0f
+                                            var last = down.position.x
+                                            while (down.pressed) {
+                                                val event = awaitPointerEvent()
+                                                val ch = event.changes.firstOrNull() ?: break
+                                                total += ch.position.x - last
+                                                last = ch.position.x
+                                                if (total > 28f) {
+                                                    ch.consume()
+                                                    scope.launch { drawerState.open() }
+                                                    break
                                                 }
-
-                                                change.consume()
                                             }
-
-                                            if (!down.pressed) break
-                                        }
-
-                                        if (shouldOpen) {
-                                            scope.launch { drawerState.open() }
                                         }
                                     }
                                 }
-                            }
-                        }
-                ) {
-                    // 先渲染用户传入的内容
-                    content()
+                        )
+                    }
 
-                    // 然后在最上层添加透明点击层（当抽屉打开时）
                     if (drawerState.isOpen) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Transparent)
+                                .background(Color.Black.copy(alpha = 0.32f))
                                 .clickable(
                                     indication = null,
                                     interactionSource = null

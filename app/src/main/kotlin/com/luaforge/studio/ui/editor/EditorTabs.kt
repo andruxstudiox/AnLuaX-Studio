@@ -139,14 +139,23 @@ fun FileTabView(
         }
     }
 
+    // 程序化滚动时不要回写 activeFileIndex，避免切换文件后索引抖动、按钮失效
+    var programmaticScroll by remember { mutableStateOf(false) }
+
     LaunchedEffect(currentIndex, currentFiles.size) {
         if (currentFiles.isNotEmpty() && currentIndex >= 0 && currentIndex < currentFiles.size && pagerState.currentPage != currentIndex) {
-            pagerState.scrollToPage(currentIndex)
+            programmaticScroll = true
+            try {
+                pagerState.scrollToPage(currentIndex)
+            } finally {
+                programmaticScroll = false
+            }
         }
     }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
+            if (programmaticScroll) return@collect
             if (currentFiles.isNotEmpty() && page in currentFiles.indices && page != currentIndex) {
                 viewModel.changeActiveFileIndex(page)
             }

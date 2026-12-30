@@ -1,3 +1,4 @@
+import kotlinx.coroutines.sync.withLock
 package com.luaforge.studio.ui.editor.viewmodel
 
 import android.graphics.Paint
@@ -86,6 +87,7 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
     var hasShownInitialLoader by mutableStateOf(false); private set
     var openFiles by mutableStateOf<List<CodeEditorState>>(emptyList()); private set
     var activeFileIndex by mutableIntStateOf(-1); private set
+    private val fileOpMutex = kotlinx.coroutines.sync.Mutex()
     var isCompletionDataLoading by mutableStateOf(false); private set
     var completionDataProgress by mutableStateOf(0f)    // 新增进度状态
     private var _isInitialized by mutableStateOf(false)
@@ -930,7 +932,6 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
     }
 
     // 文件操作
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private suspend fun openFileInternal(file: File): Boolean {
         return try {
             val (cursorLine, cursorColumn) = getFileCursorPosition(file.absolutePath)
@@ -960,7 +961,6 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun openFile(file: File, projectPath: String) {
         if (currentProjectPath != projectPath) {
             resetForNewProject(projectPath)
@@ -968,6 +968,7 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
         }
         if (file.isDirectory || !file.exists() || !file.canRead()) return
         viewModelScope.launch {
+            fileOpMutex.withLock {
             val existingIndex = openFiles.indexOfFirst { it.file.absolutePath == file.absolutePath }
             if (existingIndex != -1) {
                 activeFileIndex = existingIndex
@@ -992,10 +993,10 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
                 val success = openFileInternal(file)
                 if (success) activeFileIndex = openFiles.lastIndex
             }
+            } // fileOpMutex
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     suspend fun openMultipleFiles(files: List<File>, projectPath: String) {
         if (files.isEmpty()) return
         if (currentProjectPath != projectPath) {
