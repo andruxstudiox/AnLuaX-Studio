@@ -15,8 +15,8 @@ android {
         applicationId = "com.anluax.studio"
         minSdk = 24
         targetSdk = 36
-        versionCode = 29
-        versionName = "2.9.0-beta"
+        versionCode = 30
+        versionName = "2.9.1-beta"
 
         vectorDrawables {
             useSupportLibrary = true

@@ -28,6 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material3.*
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +69,10 @@ import com.luaforge.studio.ui.components.SelectionMode
 import com.luaforge.studio.ui.components.Toast
 import com.luaforge.studio.ui.editor.CodeEditScreen
 import com.luaforge.studio.ui.project.NewProjectScreen
+import com.luaforge.studio.ui.project.projectSubtitle
+import com.luaforge.studio.ui.project.ProjectExpressiveListItem
+import com.luaforge.studio.ui.project.ProjectBottomBar
+import com.luaforge.studio.ui.project.EmptyProjectsPlaceholder
 import com.luaforge.studio.ui.project.LuaVersion
 import com.luaforge.studio.ui.settings.DarkMode
 import com.luaforge.studio.ui.settings.SettingsManager
@@ -312,6 +320,11 @@ fun MainScreen(
     }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var projectSelectionMode by remember { mutableStateOf(false) }
+    var selectedProjectIds by remember { mutableStateOf(setOf<String>()) }
+    var showDeleteAllDialog by remember { mutableStateOf(false) }
+    var deleteAllChecked by remember { mutableStateOf(false) }
+    var deleteAllSeconds by remember { mutableStateOf(5) }
     var deleteProjectId by remember { mutableStateOf("") }
     var deleteProjectName by remember { mutableStateOf("") }
     var deleteProjectPath by remember { mutableStateOf("") }
@@ -929,40 +942,7 @@ fun MainScreen(
                     scrollBehavior = scrollBehavior
                 )
             },
-            floatingActionButton = {
-                when (currentContentType) {
-                    MainContentType.PROJECTS -> {
-                        ExtendedFloatingActionButton(
-
-                                    shape = RoundedCornerShape(50),
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            onClick = onNavigateToNewProject,
-                            icon = {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = stringResource(R.string.cd_add),
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            },
-                            text = {
-                                AnimatedVisibility(
-                                    visible = showExtendedFab,
-                                    enter = TransitionUtil.createFABTransition(),
-                                    exit = TransitionUtil.createFABExitTransition()
-                                ) {
-                                    Text(stringResource(R.string.create_project))
-                                }
-                            },
-                            expanded = showExtendedFab,
-                            modifier = Modifier.expressivePressScale(pressedScale = 1.08f).padding(bottom = 16.dp)
-                        )
-                    }
-
-                    MainContentType.SETTINGS, MainContentType.ABOUT -> {
-                    }
-                }
-            },
+            floatingActionButton = {},
             floatingActionButtonPosition = FabPosition.End
         ) { paddingValues ->
             Box(
@@ -986,123 +966,85 @@ fun MainScreen(
                 ) { targetContentType ->
                     when (targetContentType) {
                         MainContentType.PROJECTS -> {
-                            if (displayedProjects.isEmpty()) {
-                                SideEffect {
-                                    showExtendedFab = true
-                                }
-                                
-                                // AnLuaX deep custom empty — geometric expressive
-                                Box(modifier = Modifier.fillMaxSize()) {
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(220.dp)
-                                            .offset(x = 160.dp, y = (-50).dp)
-                                            .align(Alignment.TopEnd),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                                    ) {}
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(130.dp)
-                                            .offset(x = (-24).dp, y = 100.dp)
-                                            .align(Alignment.TopStart),
-                                        shape = RoundedCornerShape(36.dp),
-                                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
-                                    ) {}
-                                    Column(
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                if (displayedProjects.isEmpty()) {
+                                    EmptyProjectsPlaceholder(modifier = Modifier.fillMaxSize())
+                                } else {
+                                    LazyColumn(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .padding(horizontal = 28.dp)
-                                            .padding(top = 36.dp, bottom = 108.dp),
-                                        verticalArrangement = Arrangement.SpaceBetween
+                                            .padding(horizontal = 16.dp),
+                                        contentPadding = PaddingValues(top = 8.dp, bottom = 100.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
                                     ) {
-                                        Column {
-                                            Surface(
-                                                shape = RoundedCornerShape(20.dp),
-                                                color = MaterialTheme.colorScheme.primary
-                                            ) {
-                                                Text(
-                                                    text = "AnLuaX",
-                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onPrimary
+                                        // 搜索栏（列表上方）
+                                        item {
+                                            OutlinedTextField(
+                                                value = searchQuery,
+                                                onValueChange = { searchQuery = it },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(bottom = 12.dp),
+                                                placeholder = { Text("搜索项目") },
+                                                leadingIcon = {
+                                                    Icon(Icons.Filled.Search, contentDescription = null)
+                                                },
+                                                singleLine = true,
+                                                shape = RoundedCornerShape(50),
+                                                colors = OutlinedTextFieldDefaults.colors(
+                                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    focusedBorderColor = Color.Transparent,
+                                                    unfocusedBorderColor = Color.Transparent
                                                 )
-                                            }
-                                            Spacer(modifier = Modifier.height(18.dp))
-                                            Text(
-                                                text = "从空白开始",
-                                                style = MaterialTheme.typography.displaySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSurface
                                             )
-                                            Spacer(modifier = Modifier.height(10.dp))
-                                            Text(
-                                                text = "用几何化工具流创建 Lua 工程，编辑、编译、打包一条线完成。",
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(modifier = Modifier.height(28.dp))
-                                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                                Surface(modifier = Modifier.size(64.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
-                                                Surface(modifier = Modifier.width(96.dp).height(64.dp), shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.secondaryContainer) {}
-                                                Surface(modifier = Modifier.size(64.dp), shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {}
-                                            }
                                         }
-                                        Column {
-                                            Surface(
-                                                onClick = onNavigateToNewProject,
-                                                shape = RoundedCornerShape(32.dp),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.fillMaxWidth().height(68.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                                    Text(
-                                                        text = "创建项目",
-                                                        style = MaterialTheme.typography.titleMedium,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.onPrimary
-                                                    )
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.height(10.dp))
-                                            Text(
-                                                text = "群 869912171",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        itemsIndexed(
+                                            items = displayedProjects,
+                                            key = { _, it -> it.id }
+                                        ) { index, project ->
+                                            val selected = project.id in selectedProjectIds
+                                            ProjectExpressiveListItem(
+                                                project = project,
+                                                subtitle = projectSubtitle(project),
+                                                index = index,
+                                                total = displayedProjects.size,
+                                                selectionMode = projectSelectionMode,
+                                                selected = selected,
+                                                showCheckMark = projectSelectionMode && selected,
+                                                onClick = {
+                                                    if (projectSelectionMode) {
+                                                        selectedProjectIds =
+                                                            if (selected) selectedProjectIds - project.id
+                                                            else selectedProjectIds + project.id
+                                                    } else {
+                                                        onNavigateToEditor(project)
+                                                    }
+                                                },
+                                                modifier = Modifier.animateItem()
                                             )
                                         }
                                     }
                                 }
 
-                            } else {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxSize(),
-                                    state = lazyListState,
-                                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                                ) {
-                                    items(
-                                        items = displayedProjects,
-                                        key = { it.id } // 使用唯一ID作为key，确保动画正确
-                                    ) { project ->
-                                        ProjectCard(
-                                            project = project,
-                                            isPinned = project.id in pinnedSet,
-                                            isPendingDeletion = project.id in pendingDeletionIds, // 传递待删除状态
-                                            onTogglePinned = { togglePinned(project.id) },
-                                            onDeleteClick = {
-                                                deleteProjectId = project.id
-                                                deleteProjectName = project.name
-                                                deleteProjectPath = project.path
-                                                showDeleteDialog = true
-                                            },
-                                            onShareClick = { shareProject(project) },
-                                            onClick = { onNavigateToEditor(project) },
-                                            modifier = Modifier.animateItem() // 排序时的移动动画
-                                        )
-                                    }
-                                }
+                                // 底部：悬浮工具栏 + FAB（同一行）
+                                ProjectBottomBar(
+                                    hasProjects = displayedProjects.isNotEmpty(),
+                                    onDeleteAll = { showDeleteAllDialog = true },
+                                    onToggleSelectMode = {
+                                        projectSelectionMode = !projectSelectionMode
+                                        if (!projectSelectionMode) selectedProjectIds = emptySet()
+                                    },
+                                    onBuildShare = {
+                                        val targets = if (projectSelectionMode && selectedProjectIds.isNotEmpty()) {
+                                            displayedProjects.filter { it.id in selectedProjectIds }
+                                        } else displayedProjects
+                                        targets.firstOrNull()?.let { shareProject(it) }
+                                            ?: toast.showToast("请选择要分享的项目")
+                                    },
+                                    onCreate = onNavigateToNewProject,
+                                    modifier = Modifier.align(Alignment.BottomCenter)
+                                )
                             }
                         }
 
@@ -1131,6 +1073,68 @@ fun MainScreen(
                 }
             }
         }
+    }
+
+
+    if (showDeleteAllDialog) {
+        LaunchedEffect(showDeleteAllDialog) {
+            deleteAllChecked = false
+            deleteAllSeconds = 5
+            while (deleteAllSeconds > 0 && showDeleteAllDialog) {
+                kotlinx.coroutines.delay(1000)
+                deleteAllSeconds--
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showDeleteAllDialog = false },
+            title = {
+                Text(
+                    text = "删除所有项目",
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            text = {
+                Column {
+                    Text("此操作将删除全部项目，且不可恢复。")
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = deleteAllChecked,
+                            onCheckedChange = { if (deleteAllSeconds <= 0) deleteAllChecked = it },
+                            enabled = deleteAllSeconds <= 0
+                        )
+                        Text(
+                            if (deleteAllSeconds > 0) "我已确认（${deleteAllSeconds}s）"
+                            else "我已确认"
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (deleteAllChecked && deleteAllSeconds <= 0) {
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    displayedProjects.forEach { proj ->
+                                        try { File(proj.path).deleteRecursively() } catch (_: Exception) {}
+                                    }
+                                }
+                                showDeleteAllDialog = false
+                                projectSelectionMode = false
+                                selectedProjectIds = emptySet()
+                                ProjectUtil.loadProjectsFromDirectory(projectsPath, onProjectItemsChanged)
+                                toast.showToast("已删除全部项目")
+                            }
+                        }
+                    },
+                    enabled = deleteAllChecked && deleteAllSeconds <= 0
+                ) { Text("删除") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteAllDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 
     if (showDeleteDialog) {
