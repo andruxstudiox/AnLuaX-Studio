@@ -68,6 +68,6 @@ jobs:
         if gh release view "$TAG" >/dev/null 2>&1; then
           gh release upload "$TAG" "$APK" --clobber
         else
-          gh release create "$TAG" "$APK"             --title "AnLuaX Studio $TAG"             --notes "2.9.3-beta: lighter animations, release minify+shrink, builder cache cleanup, fewer editor instances."             --latest
+          gh release create "$TAG" "$APK"             --title "AnLuaX Studio $TAG"             --notes "2.9.4-beta: community+profile drawer, fix missing icon crash on API 29."
         fi
         echo "Released $TAG with $APK"

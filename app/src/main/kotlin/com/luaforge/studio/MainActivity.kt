@@ -64,6 +64,8 @@ import androidx.lifecycle.lifecycleScope
 import coil.compose.SubcomposeAsyncImage
 import com.luaforge.studio.ui.editor.persistence.EditorStateUtil
 import com.luaforge.studio.ui.about.AboutScreen
+import com.luaforge.studio.ui.community.CommunityScreen
+import com.luaforge.studio.ui.profile.ProfileScreen
 import com.luaforge.studio.ui.components.FilePickerDialog
 import com.luaforge.studio.ui.components.SelectionMode
 import com.luaforge.studio.ui.components.Toast
@@ -119,6 +121,8 @@ data class ProjectItem(
 // 主内容类型枚举
 enum class MainContentType {
     PROJECTS,
+    COMMUNITY,
+    PROFILE,
     SETTINGS,
     ABOUT
 }
@@ -403,7 +407,7 @@ fun MainScreen(
     }
 
     val pageOrder =
-        listOf(MainContentType.PROJECTS, MainContentType.SETTINGS, MainContentType.ABOUT)
+        listOf(MainContentType.PROJECTS, MainContentType.COMMUNITY, MainContentType.PROFILE, MainContentType.SETTINGS, MainContentType.ABOUT)
 
     fun showToast(message: String) {
         toast.showToast(message)
@@ -687,6 +691,54 @@ fun MainScreen(
 
                     NavigationDrawerItem(
                         label = {
+                            Text("社区", fontWeight = FontWeight.Medium)
+                        },
+                        selected = currentContentType == MainContentType.COMMUNITY,
+                        onClick = {
+                            currentContentType = MainContentType.COMMUNITY
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = {
+                            Icon(
+                                Icons.Filled.People,
+                                contentDescription = null,
+                                tint = if (currentContentType == MainContentType.COMMUNITY)
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ),
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text("我的", fontWeight = FontWeight.Medium)
+                        },
+                        selected = currentContentType == MainContentType.PROFILE,
+                        onClick = {
+                            currentContentType = MainContentType.PROFILE
+                            scope.launch { drawerState.close() }
+                        },
+                        icon = {
+                            Icon(
+                                Icons.Filled.Person,
+                                contentDescription = null,
+                                tint = if (currentContentType == MainContentType.PROFILE)
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ),
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
                             Text(stringResource(R.string.settings), fontWeight = FontWeight.Medium)
                         },
                         selected = currentContentType == MainContentType.SETTINGS,
@@ -839,6 +891,8 @@ fun MainScreen(
                             Text(
                                 text = when (currentContentType) {
                                     MainContentType.PROJECTS -> "项目"
+                                    MainContentType.COMMUNITY -> "社区"
+                                    MainContentType.PROFILE -> "我的"
                                     MainContentType.SETTINGS -> stringResource(R.string.settings)
                                     MainContentType.ABOUT -> stringResource(R.string.about)
                                 },
