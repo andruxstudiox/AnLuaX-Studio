@@ -92,6 +92,7 @@ class ApkBuilder {
             mavenDependencies: List<String> = emptyList()
         ): String {
             LogCatcher.i("ApkBuilder", "开始构建APK")
+                cleanupStaleBuildCaches(context)
             LogCatcher.i("ApkBuilder", "项目路径: $projectPath")
             LogCatcher.i("ApkBuilder", "输出路径: $outputPath")
             LogCatcher.i("ApkBuilder", "包名: $packageName")
@@ -413,6 +414,26 @@ class ApkBuilder {
             } catch (e: IOException) {
                 LogCatcher.e("ApkBuilder", "提取签名文件失败", e)
                 return null
+            }
+        }
+
+
+        /** 清理历史构建缓存，避免 apk_temp / apk_work 堆满吃内存与存储 */
+        private fun cleanupStaleBuildCaches(context: Context) {
+            try {
+                val cache = context.cacheDir
+                cache.listFiles()?.forEach { f ->
+                    val n = f.name
+                    if (n.startsWith("apk_temp_") || n.startsWith("apk_work_") ||
+                        n.startsWith("unsigned_") || n == "apk_build"
+                    ) {
+                        try {
+                            if (f.isDirectory) f.deleteRecursively() else f.delete()
+                        } catch (_: Exception) {}
+                    }
+                }
+            } catch (e: Exception) {
+                LogCatcher.w("ApkBuilder", "清理构建缓存失败: ${e.message}")
             }
         }
 

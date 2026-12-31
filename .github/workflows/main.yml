@@ -49,25 +49,25 @@ jobs:
         test -f anluax-release.keystore
         keytool -list -keystore anluax-release.keystore -storepass anluax2026 -alias anluax
 
-    - name: Build Debug APK
+    - name: Build Release APK
       run: |
         export ANDROID_HOME=$HOME/android-sdk
         echo "sdk.dir=$ANDROID_HOME" > local.properties
         chmod +x gradlew
         set -o pipefail
-        ./gradlew assembleDebug --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tee build.log
+        ./gradlew assembleRelease --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m" 2>&1 | tee build.log
         find app/build -name "*.apk" -type f
 
     - name: Publish Release APK
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+        APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
         test -f "$APK"
-        TAG="v2.9.2-beta"
+        TAG="v2.9.3-beta"
         if gh release view "$TAG" >/dev/null 2>&1; then
           gh release upload "$TAG" "$APK" --clobber
         else
-          gh release create "$TAG" "$APK"             --title "AnLuaX Studio $TAG"             --notes "Settings: Android system style (search, circular icons, collapsing title). Removed one-tap import auto-complete."             --latest
+          gh release create "$TAG" "$APK"             --title "AnLuaX Studio $TAG"             --notes "2.9.3-beta: lighter animations, release minify+shrink, builder cache cleanup, fewer editor instances."             --latest
         fi
         echo "Released $TAG with $APK"

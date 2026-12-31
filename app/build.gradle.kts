@@ -15,8 +15,8 @@ android {
         applicationId = "com.anluax.studio"
         minSdk = 24
         targetSdk = 36
-        versionCode = 31
-        versionName = "2.9.2-beta"
+        versionCode = 32
+        versionName = "2.9.3-beta"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -86,7 +86,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

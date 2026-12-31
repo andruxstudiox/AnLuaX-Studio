@@ -457,9 +457,34 @@ class EditorViewModel : ViewModel(), CompletionDataManager.OnCompletionDataListe
         }
     }
 
+
     fun changeActiveFileIndex(index: Int) {
-        if (index in openFiles.indices) activeFileIndex = index
+        if (index in openFiles.indices) {
+            activeFileIndex = index
+            pruneInactiveEditors()
+        }
     }
+
+    /** 只保留当前页附近编辑器实例，降低多标签内存 */
+    private fun pruneInactiveEditors(keepRadius: Int = 1) {
+        if (openFiles.isEmpty() || activeFileIndex !in openFiles.indices) return
+        val keep = mutableSetOf<String>()
+        val from = (activeFileIndex - keepRadius).coerceAtLeast(0)
+        val to = (activeFileIndex + keepRadius).coerceAtMost(openFiles.lastIndex)
+        for (i in from..to) {
+            keep += openFiles[i].file.absolutePath
+        }
+        val victims = editorInstances.keys.filter { it !in keep }
+        victims.forEach { path ->
+            try {
+                editorInstances.remove(path)?.release()
+            } catch (_: Exception) {}
+        }
+        if (victims.isNotEmpty()) {
+            LogCatcher.i("EditorViewModel", "已释放 ${victims.size} 个非活动编辑器实例")
+        }
+    }
+
 
     fun getActiveEditor(): CodeEditor? = if (activeFileIndex in openFiles.indices) {
         editorInstances[openFiles[activeFileIndex].file.absolutePath]

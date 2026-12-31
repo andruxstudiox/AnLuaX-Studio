@@ -42,10 +42,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Flutter-like elastic / Material Expressive spring */
-val ExpressiveSpring = spring<Float>(
-    dampingRatio = 0.55f,
-    stiffness = 380f
-)
+// 轻量动效：短 tween，降低 CPU/GPU 与重组开销（省内存与卡顿）
+val ExpressiveSpring = tween<Float>(durationMillis = 90, easing = FastOutSlowInEasing)
+
 
 val ExpressiveShape = RoundedCornerShape(28.dp)
 val ExpressivePill = RoundedCornerShape(50)
@@ -57,25 +56,21 @@ val ExpressivePill = RoundedCornerShape(50)
 @Composable
 fun Modifier.expressivePressScale(
     enabled: Boolean = true,
-    pressedScale: Float = 1.05f,
-    stretchY: Float = 1.08f,
-    compressX: Float = 0.96f,
+    pressedScale: Float = 1.02f,
+    stretchY: Float = 1.02f,
+    compressX: Float = 0.99f,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ): Modifier {
+    // 仅轻微缩放，减少 graphicsLayer 与双轴动画占用
     val pressed by interactionSource.collectIsPressedAsState()
-    val sx by animateFloatAsState(
-        targetValue = if (pressed && enabled) compressX * pressedScale else 1f,
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) pressedScale else 1f,
         animationSpec = ExpressiveSpring,
-        label = "sx"
-    )
-    val sy by animateFloatAsState(
-        targetValue = if (pressed && enabled) stretchY else 1f,
-        animationSpec = ExpressiveSpring,
-        label = "sy"
+        label = "pressScale"
     )
     return this.graphicsLayer {
-        scaleX = sx
-        scaleY = sy
+        scaleX = scale
+        scaleY = scale
     }
 }
 
