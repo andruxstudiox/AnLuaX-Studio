@@ -989,7 +989,7 @@ fun MainScreen(
                                 }
                             }
 
-                            MainContentType.SETTINGS, MainContentType.ABOUT -> {
+                            MainContentType.COMMUNITY, MainContentType.PROFILE, MainContentType.SETTINGS, MainContentType.ABOUT -> {
                             }
                         }
                     },
@@ -1100,6 +1100,18 @@ fun MainScreen(
                                     modifier = Modifier.align(Alignment.BottomCenter)
                                 )
                             }
+                        }
+
+                        MainContentType.COMMUNITY -> {
+                            CommunityScreen(toast = toast)
+                        }
+
+                        MainContentType.PROFILE -> {
+                            ProfileScreen(
+                                toast = toast,
+                                onOpenSettings = { currentContentType = MainContentType.SETTINGS },
+                                onOpenAbout = { currentContentType = MainContentType.ABOUT }
+                            )
                         }
 
                         MainContentType.SETTINGS -> {
