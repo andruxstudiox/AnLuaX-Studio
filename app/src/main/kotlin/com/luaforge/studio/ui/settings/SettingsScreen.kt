@@ -310,7 +310,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
         ) {
             item {
@@ -1714,11 +1714,11 @@ fun SettingsCardGroup(
     val contentCol = if (iconContentColor == Color.Unspecified)
         MaterialTheme.colorScheme.onPrimaryContainer else iconContentColor
 
-    // Google 账号设置风格：白底圆角卡片 + 彩色圆标 + 标题/副标题
+    // 与项目列表一致的 surfaceContainerLow 圆角 list 块，保留原彩色圆标
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
